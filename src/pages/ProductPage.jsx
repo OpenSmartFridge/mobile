@@ -24,17 +24,6 @@ import { Camera, CameraView } from "expo-camera";
 
 registerTranslation("de", de);
 
-const TEST_PRODUCTS = [
-  { id: "1", name: "Milch", expiryDate: new Date(2026, 10, 2) },
-  { id: "2", name: "Eier", expiryDate: new Date(2026, 10, 15) },
-  { id: "3", name: "Butter", expiryDate: new Date(2026, 11, 1) },
-  { id: "4", name: "Joghurt", expiryDate: new Date(2026, 10, 5) },
-  { id: "5", name: "Brot", expiryDate: new Date(2026, 10, 16) },
-  { id: "6", name: "Tomaten", expiryDate: new Date(2026, 10, 16) },
-  { id: "7", name: "Gurken", expiryDate: new Date(2026, 10, 22) },
-  { id: "8", name: "Basilikum", expiryDate: new Date(2026, 10, 30) },
-];
-
 const ProductPage = () => {
   const theme = useTheme();
 
@@ -42,7 +31,7 @@ const ProductPage = () => {
   const [date, setDate] = useState(undefined);
   const [productName, setProductName] = useState("");
 
-  const { products, setProducts } = useApp();
+  const { products, baseURL, getProducts } = useApp();
 
   const [scanning, setScanning] = useState(false);
   const [hasPermission, setHasPermission] = useState(null);
@@ -55,27 +44,52 @@ const ProductPage = () => {
     })();
   }, []);
 
+  useEffect(() => {
+    getProducts();
+  }, []);
+
   const onConfirmDate = ({ date }) => {
     setShowDatePicker(false);
     setDate(date);
   };
 
-  const addProduct = () => {
-    if (!productName.trim()) return;
-    setProducts((prev) => [
-      ...prev,
-      {
-        id: Date.now().toString(),
-        name: productName.trim(),
-        expiryDate: date,
-      },
-    ]);
-    setProductName("");
-    setDate(undefined);
-  };
+  const addProduct = async () => {
+    try {
+      let response;
+      if (/^\d+$/.test(productName)) {
+        response = await fetch(baseURL + "/api/create_product_barcode", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            barcode: productName,
+            expire: date,
+          }),
+        });
+      } else {
+        response = await fetch(baseURL + "/api/create_product", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: productName,
+            expire: date,
+          }),
+        });
+      }
 
-  const addTestProducts = () => {
-    setProducts((prev) => [...prev, ...TEST_PRODUCTS]);
+      if (!response.ok) {
+        throw new Error(`Hinzufügen fehlgeschlagen: ${response.status}`);
+      }
+
+      await getProducts();
+      setProductName("");
+      setDate(undefined);
+    } catch (error) {
+      console.error("Produkt konnte nicht hinzugefügt werden:", error);
+    }
   };
 
   const startScanning = () => {
@@ -138,16 +152,20 @@ const ProductPage = () => {
           <IconButton icon="barcode" mode="contained" onPress={startScanning} />
         </View>
 
-        <Button mode="outlined" onPress={addTestProducts}>
-          Testprodukte hinzufügen
-        </Button>
+        <View
+          style={[
+            styles.verticalline,
+            { backgroundColor: theme.colors.onBackground },
+          ]}
+        />
 
         <ScrollView>
           {products.map((p) => (
             <Product
-              key={p.id}
+              key={p.Id}
               style={{ color: theme.colors.onBackground }}
-              name={p.name}
+              name={p.Name}
+              id={p.Id}
             />
           ))}
         </ScrollView>
@@ -243,5 +261,9 @@ const styles = StyleSheet.create({
   },
   closeScanner: {
     margin: 16,
+  },
+  verticalline: {
+    height: 1,
+    width: "100%",
   },
 });

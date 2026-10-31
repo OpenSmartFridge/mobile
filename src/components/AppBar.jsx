@@ -1,9 +1,23 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTheme } from "react-native-paper";
+import { useApp } from "../context/AppContext";
+import { apiFetch } from "../lib/api";
+import CookieManager from "../lib/cookies";
 
 const AppBar = () => {
   const theme = useTheme();
+
+  const { signedIn, setSignedIn, baseURL } = useApp();
+
+  const logout = async () => {
+    await apiFetch(baseURL, "/api/logout", {
+      method: "GET",
+    });
+
+    await CookieManager.clear();
+    setSignedIn(false);
+  };
 
   return (
     <View
@@ -15,21 +29,25 @@ const AppBar = () => {
       <Text style={[styles.text, { color: theme.colors.onSurface }]}>
         SmartFridge
       </Text>
-      <View style={styles.actions}>
-        <TouchableOpacity
-          onPress={() => {}}
-          style={[
-            styles.action,
-            { backgroundColor: theme.colors.surfaceVariant },
-          ]}
-        >
-          <Ionicons
-            name="log-out-outline"
-            size={24}
-            color={theme.colors.onSurfaceVariant}
-          />
-        </TouchableOpacity>
-      </View>
+      {signedIn ? (
+        <View style={styles.actions}>
+          <TouchableOpacity
+            onPress={logout}
+            style={[
+              styles.action,
+              { backgroundColor: theme.colors.surfaceVariant },
+            ]}
+          >
+            <Ionicons
+              name="log-out-outline"
+              size={24}
+              color={theme.colors.onSurfaceVariant}
+            />
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <></>
+      )}
     </View>
   );
 };

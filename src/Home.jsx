@@ -1,12 +1,16 @@
 import AppBar from "./components/AppBar";
 import NavigationBar from "./components/NavigationBar";
 import { StyleSheet, View } from "react-native";
+import { useApp } from "./context/AppContext";
+import LoginPage from "./pages/LoginPage";
 
 const Home = () => {
+  const { signedIn } = useApp();
+
   return (
     <View style={styles.container}>
       <AppBar />
-      <NavigationBar />
+      {signedIn ? <NavigationBar /> : <LoginPage />}
     </View>
   );
 };

@@ -4,8 +4,9 @@ import {
   TouchableOpacity,
   View,
   ScrollView,
+  RefreshControl,
 } from "react-native";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Button,
   IconButton,
@@ -36,6 +37,8 @@ const ProductPage = () => {
   const [scanning, setScanning] = useState(false);
   const [hasPermission, setHasPermission] = useState(null);
   const { setBarcode } = useApp();
+
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -112,6 +115,14 @@ const ProductPage = () => {
     stopScanning();
   };
 
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await getProducts();
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 500);
+  }, []);
+
   return (
     <View
       style={[styles.container, { backgroundColor: theme.colors.background }]}
@@ -159,13 +170,20 @@ const ProductPage = () => {
           ]}
         />
 
-        <ScrollView>
+        <ScrollView
+          contentContainerStyle={styles.scrollView}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
+        >
           {products.map((p) => (
             <Product
               key={p.Id}
               style={{ color: theme.colors.onBackground }}
               name={p.Name}
               id={p.Id}
+              expire={p.Expire}
+              position={p.Position}
             />
           ))}
         </ScrollView>

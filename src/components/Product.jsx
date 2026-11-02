@@ -1,12 +1,22 @@
-import { StyleSheet, Text, View } from "react-native";
-import React from "react";
-import { IconButton, useTheme } from "react-native-paper";
+import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
+import React, { useState } from "react";
+import {
+  IconButton,
+  Modal,
+  Portal,
+  useTheme,
+  Button,
+  TextInput,
+} from "react-native-paper";
 import { useApp } from "../context/AppContext";
 
 const Product = (props) => {
   const theme = useTheme();
 
   const { baseURL, getProducts } = useApp();
+
+  const [showModal, setShowModal] = useState(false);
+  const [newName, setNewName] = useState(props.name);
 
   const deleteProduct = async (id) => {
     await fetch(baseURL + "/api/delete_product", {
@@ -20,23 +30,80 @@ const Product = (props) => {
     await getProducts();
   };
 
+  const updateProduct = async (id) => {
+    await fetch(baseURL + "/api/update_product", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        id: id,
+        name: newName,
+        expire: props.expire,
+        position: props.position,
+      }),
+    });
+
+    setShowModal(false);
+    await getProducts();
+  };
+
+  const openModal = () => {
+    setNewName(props.name);
+    setShowModal(true);
+  };
+
   return (
-    <View
-      style={[
-        styles.taskWrapper,
-        { backgroundColor: theme.colors.surfaceVariant },
-      ]}
-    >
-      <Text style={{ color: theme.colors.onSurfaceVariant, flex: 1 }}>
-        {props.name}
-      </Text>
-      <IconButton
-        icon="delete"
-        size={20}
-        style={{ margin: 0 }}
-        onPress={() => deleteProduct(props.id)}
-      />
-    </View>
+    <>
+      <View
+        style={[
+          styles.taskWrapper,
+          { backgroundColor: theme.colors.surfaceVariant },
+        ]}
+      >
+        <TouchableOpacity style={styles.nameWrapper} onPress={openModal}>
+          <Text style={{ color: theme.colors.onSurfaceVariant }}>
+            {props.name}
+          </Text>
+        </TouchableOpacity>
+        <IconButton
+          icon="delete"
+          size={20}
+          style={{ margin: 0 }}
+          onPress={() => deleteProduct(props.id)}
+        />
+      </View>
+
+      <Portal>
+        <Modal
+          visible={showModal}
+          onDismiss={() => setShowModal(false)}
+          contentContainerStyle={[
+            styles.modal,
+            { backgroundColor: theme.colors.surface },
+          ]}
+        >
+          <Text style={[styles.modalTitle, { color: theme.colors.onSurface }]}>
+            Produkt bearbeiten
+          </Text>
+
+          <TextInput
+            label="Produktname"
+            mode="outlined"
+            value={newName}
+            onChangeText={setNewName}
+            style={styles.input}
+          />
+
+          <View style={styles.modalActions}>
+            <Button onPress={() => setShowModal(false)}>Abbrechen</Button>
+            <Button mode="contained" onPress={() => updateProduct(props.id)}>
+              Speichern
+            </Button>
+          </View>
+        </Modal>
+      </Portal>
+    </>
   );
 };
 
@@ -52,5 +119,26 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 15,
     flexDirection: "row",
+  },
+  nameWrapper: {
+    flex: 1,
+  },
+  modal: {
+    marginHorizontal: 24,
+    padding: 20,
+    borderRadius: 16,
+    gap: 16,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+  },
+  input: {
+    width: "100%",
+  },
+  modalActions: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    gap: 8,
   },
 });

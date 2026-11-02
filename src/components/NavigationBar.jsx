@@ -48,11 +48,11 @@ const NavigationBar = () => {
       navigationState={{ index, routes }}
       onIndexChange={setIndex}
       renderScene={renderScene}
-      barStyle={{ backgroundColor: theme.colors.elevation.level2 }}
-      activeColor={theme.colors.onSecondaryContainer}
+      barStyle={{ backgroundColor: theme.colors.surface }}
+      activeColor={theme.colors.onPrimaryContainer}
       inactiveColor={theme.colors.onSurfaceVariant}
       activeIndicatorStyle={{
-        backgroundColor: theme.colors.secondaryContainer,
+        backgroundColor: theme.colors.primaryContainer,
       }}
     />
   );

@@ -41,6 +41,7 @@ export const AppProvider = ({ children }) => {
   const [baseURL, setBaseURLState] = useState("");
   const [loadingBaseURL, setLoadingBaseURL] = useState(true);
   const [loadingAuth, setLoadingAuth] = useState(true);
+  const [recipes, setRecipes] = useState([]);
 
   const getProducts = async () => {
     try {
@@ -59,6 +60,26 @@ export const AppProvider = ({ children }) => {
       setProducts(data ?? []);
     } catch (error) {
       console.error("Produkte konnten nicht geladen werden:", error);
+    }
+  };
+
+  const getRecipes = async () => {
+    try {
+      const response = await fetch(baseURL + "/api/get_recipes", {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Fehler beim Laden der Rezepte: ${response.status}`);
+      }
+
+      const data = await response.json();
+      setRecipes(data ?? []);
+    } catch (error) {
+      console.error("Rezepte konnten nicht geladen werden:", error);
     }
   };
 
@@ -160,6 +181,8 @@ export const AppProvider = ({ children }) => {
         loadingBaseURL,
         loadingAuth,
         getProducts,
+        recipes,
+        setRecipes,
       }}
     >
       {children}

@@ -8,7 +8,7 @@ import CookieManager from "../lib/cookies";
 const AppBar = () => {
   const theme = useTheme();
 
-  const { signedIn, setSignedIn, baseURL } = useApp();
+  const { signedIn, setSignedIn, baseURL, getProducts } = useApp();
 
   const logout = async () => {
     await apiFetch(baseURL, "/api/logout", {
@@ -26,9 +26,12 @@ const AppBar = () => {
         { backgroundColor: theme.colors.elevation.level2 },
       ]}
     >
-      <Text style={[styles.text, { color: theme.colors.onSurface }]}>
-        SmartFridge
-      </Text>
+      <TouchableOpacity style={styles.headerwrapper} onPress={getProducts}>
+        <Text style={[styles.text, { color: theme.colors.onSurface }]}>
+          SmartFridge
+        </Text>
+      </TouchableOpacity>
+
       {signedIn ? (
         <View style={styles.actions}>
           <TouchableOpacity
@@ -68,8 +71,6 @@ const styles = StyleSheet.create({
     shadowRadius: 3.5,
   },
   text: {
-    position: "absolute",
-    bottom: 18,
     fontSize: 18,
     fontWeight: "bold",
   },
@@ -91,5 +92,13 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 3.5,
+  },
+  headerwrapper: {
+    flex: 1,
+    position: "absolute",
+    bottom: -15,
+    height: "100%",
+    justifyContent: "center",
+    alignItems: "center",
   },
 });

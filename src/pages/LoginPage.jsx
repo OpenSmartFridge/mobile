@@ -64,13 +64,20 @@ const LoginPage = () => {
       style={[styles.container, { backgroundColor: theme.colors.background }]}
     >
       <View style={styles.body}>
-        <Text style={[styles.logintext, { color: theme.colors.onBackground }]}>
+        <Text
+          style={[
+            styles.logintext,
+            {
+              color: theme.colors.onBackground,
+            },
+          ]}
+        >
           Anmelden
         </Text>
         <View
           style={[
             styles.fieldwrapper,
-            { backgroundColor: theme.colors.onSecondary },
+            { backgroundColor: theme.colors.surface },
           ]}
         >
           <TextInput
@@ -80,6 +87,7 @@ const LoginPage = () => {
             right={<TextInput.Icon icon="web" />}
             onChangeText={(text) => setBaseURL(text)}
             value={baseURL}
+            onSubmitEditing={login}
           />
           <TextInput
             mode="flat"
@@ -88,6 +96,7 @@ const LoginPage = () => {
             right={<TextInput.Icon icon="account" />}
             onChangeText={(text) => setUsername(text)}
             value={username}
+            onSubmitEditing={login}
           />
           <TextInput
             mode="flat"
@@ -97,6 +106,7 @@ const LoginPage = () => {
             right={<TextInput.Icon icon="lock" />}
             onChangeText={(text) => setPassword(text)}
             value={password}
+            onSubmitEditing={login}
           />
           {error ? <Text>{error}</Text> : <></>}
           <Button icon="login" mode="contained" onPress={login}>

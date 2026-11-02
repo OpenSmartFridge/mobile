@@ -64,7 +64,7 @@ export default function App() {
 
       surfaceDisabled: "rgba(40, 42, 49, 0.12)",
       onSurfaceDisabled: "rgba(40, 42, 49, 0.38)",
-      backdrop: "rgba(12, 50, 118, 0.4)",
+      backdrop: "rgba(0, 0, 0, 0.5)",
     },
   };
 
@@ -119,7 +119,7 @@ export default function App() {
 
       surfaceDisabled: "rgba(230, 235, 239, 0.12)",
       onSurfaceDisabled: "rgba(230, 235, 239, 0.38)",
-      backdrop: "rgba(12, 50, 118, 0.4)",
+      backdrop: "rgba(0, 0, 0, 0.5)",
     },
   };
 

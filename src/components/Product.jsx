@@ -67,6 +67,12 @@ const Product = (props) => {
           </Text>
         </TouchableOpacity>
         <IconButton
+          icon="pencil"
+          size={20}
+          style={{ margin: 0 }}
+          onPress={openModal}
+        />
+        <IconButton
           icon="delete"
           size={20}
           style={{ margin: 0 }}

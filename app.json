@@ -1,25 +1,29 @@
 {
   "expo": {
-    "name": "sfm",
-    "slug": "sfm",
+    "name": "SmartFridge",
+    "slug": "SmartFridge",
+    "owner": "opensmartfridge",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/logo.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.opensmartfridge.sfm",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
-      "package": "com.henristr.sfm"
+      "package": "com.opensmartfridge.sfm"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/logo.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "22dace5f-8591-45e8-80dc-e84241d6a305"
+      }
     }
   }
 }

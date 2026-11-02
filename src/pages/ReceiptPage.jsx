@@ -1,4 +1,4 @@
-import { RefreshControl, StyleSheet, Text, View } from "react-native";
+import { Linking, RefreshControl, StyleSheet, Text, View } from "react-native";
 import React, { useCallback, useState } from "react";
 import { Button, useTheme } from "react-native-paper";
 import { ScrollView } from "react-native";
@@ -11,7 +11,9 @@ const ReceiptPage = () => {
 
   const [refreshing, setRefreshing] = useState(false);
 
-  const { recipes, getRecipes } = useApp();
+  const [generating, setGenerating] = useState(false);
+
+  const { recipes, getRecipes, baseURL } = useApp();
 
   useEffect(() => {
     const loadRecipes = async () => {
@@ -19,6 +21,12 @@ const ReceiptPage = () => {
     };
 
     loadRecipes();
+  }, [getRecipes]);
+
+  useEffect(() => {
+    const refreshInterval = setInterval(getRecipes, 30000);
+
+    return () => clearInterval(refreshInterval);
   }, [getRecipes]);
 
   const onRefresh = useCallback(async () => {
@@ -29,6 +37,24 @@ const ReceiptPage = () => {
     }, 500);
   }, []);
 
+  const generateRecipe = async () => {
+    setGenerating(true);
+
+    await fetch(baseURL + "/api/generate_recipe", {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    await getRecipes();
+    setGenerating(false);
+  };
+
+  const openHelp = () => {
+    Linking.openURL("https://opensmartfridge.de");
+  };
+
   return (
     <View
       style={[styles.container, { backgroundColor: theme.colors.background }]}
@@ -38,7 +64,9 @@ const ReceiptPage = () => {
       </Text>
       <View style={styles.body}>
         <View style={styles.generatewrapper}>
-          <Button mode="contained">Rezept generieren</Button>
+          <Button mode="contained" onPress={generateRecipe}>
+            {generating ? "generieren ..." : "Rezept generieren"}
+          </Button>
         </View>
         <View
           style={[
@@ -65,6 +93,21 @@ const ReceiptPage = () => {
               id={r.Id}
             />
           ))}
+          {recipes.length === 0 && (
+            <View style={styles.emptyWrapperVertical}>
+              <Text
+                style={[
+                  styles.emptyTextVertical,
+                  { color: theme.colors.onBackground },
+                ]}
+              >
+                Bitte lasse ein Rezept generieren
+              </Text>
+              <Button mode="text" onPress={openHelp}>
+                Hilfe
+              </Button>
+            </View>
+          )}
         </ScrollView>
       </View>
     </View>
@@ -93,5 +136,15 @@ const styles = StyleSheet.create({
   },
   generatewrapper: {
     paddingBottom: 12,
+  },
+  emptyWrapperVertical: {
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 28,
+  },
+  emptyTextVertical: {
+    textAlign: "center",
+    fontSize: 16,
+    opacity: 0.6,
   },
 });

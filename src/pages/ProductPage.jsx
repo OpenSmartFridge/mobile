@@ -5,10 +5,12 @@ import {
   View,
   ScrollView,
   RefreshControl,
+  Linking,
 } from "react-native";
 import React, { useState, useEffect, useCallback } from "react";
 import {
   Button,
+  HelperText,
   IconButton,
   Modal,
   TextInput,
@@ -127,6 +129,10 @@ const ProductPage = () => {
     }, 500);
   }, []);
 
+  const openHelp = () => {
+    Linking.openURL("https://opensmartfridge.de");
+  };
+
   return (
     <View
       style={[styles.container, { backgroundColor: theme.colors.background }]}
@@ -152,7 +158,12 @@ const ProductPage = () => {
               mode="outlined"
               editable={false}
               value={date ? date.toLocaleDateString() : ""}
-              right={<TextInput.Icon icon="calendar" />}
+              right={
+                <TextInput.Icon
+                  icon="calendar"
+                  onPress={() => setShowDatePicker(true)}
+                />
+              }
             />
           </TouchableOpacity>
         </View>
@@ -190,6 +201,21 @@ const ProductPage = () => {
               position={p.Position}
             />
           ))}
+          {products.length === 0 && (
+            <View style={styles.emptyWrapperVertical}>
+              <Text
+                style={[
+                  styles.emptyTextVertical,
+                  { color: theme.colors.onBackground },
+                ]}
+              >
+                Bitte füge ein Produkt hinzu
+              </Text>
+              <Button mode="text" onPress={openHelp}>
+                Hilfe
+              </Button>
+            </View>
+          )}
         </ScrollView>
       </View>
 
@@ -287,5 +313,15 @@ const styles = StyleSheet.create({
   verticalline: {
     height: 1,
     width: "100%",
+  },
+  emptyWrapperVertical: {
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 28,
+  },
+  emptyTextVertical: {
+    textAlign: "center",
+    fontSize: 16,
+    opacity: 0.6,
   },
 });

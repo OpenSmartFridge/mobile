@@ -8,7 +8,11 @@ import CookieManager from "../lib/cookies";
 const AppBar = () => {
   const theme = useTheme();
 
-  const { signedIn, setSignedIn, baseURL, getProducts } = useApp();
+  const { signedIn, setSignedIn, baseURL, getProducts, getRecipes } = useApp();
+
+  const refreshData = async () => {
+    await Promise.all([getProducts(), getRecipes()]);
+  };
 
   const logout = async () => {
     await apiFetch(baseURL, "/api/logout", {
@@ -26,7 +30,7 @@ const AppBar = () => {
         { backgroundColor: theme.colors.elevation.level2 },
       ]}
     >
-      <TouchableOpacity style={styles.headerwrapper} onPress={getProducts}>
+      <TouchableOpacity style={styles.headerwrapper} onPress={refreshData}>
         <Text style={[styles.text, { color: theme.colors.onSurface }]}>
           SmartFridge
         </Text>

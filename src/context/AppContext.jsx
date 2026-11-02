@@ -1,4 +1,10 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import CookieManager from "../lib/cookies";
 import { apiFetch } from "../lib/api";
@@ -63,7 +69,7 @@ export const AppProvider = ({ children }) => {
     }
   };
 
-  const getRecipes = async () => {
+  const getRecipes = useCallback(async () => {
     try {
       const response = await fetch(baseURL + "/api/get_recipes", {
         method: "GET",
@@ -81,7 +87,7 @@ export const AppProvider = ({ children }) => {
     } catch (error) {
       console.error("Rezepte konnten nicht geladen werden:", error);
     }
-  };
+  }, [baseURL]);
 
   useEffect(() => {
     const loadBaseURL = async () => {
@@ -181,6 +187,7 @@ export const AppProvider = ({ children }) => {
         loadingBaseURL,
         loadingAuth,
         getProducts,
+        getRecipes,
         recipes,
         setRecipes,
       }}

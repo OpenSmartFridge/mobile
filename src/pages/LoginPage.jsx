@@ -1,4 +1,10 @@
-import { StyleSheet, Text, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import React, { useState } from "react";
 import { TextInput, useTheme, Button } from "react-native-paper";
 import { useApp } from "../context/AppContext";
@@ -63,57 +69,59 @@ const LoginPage = () => {
     <View
       style={[styles.container, { backgroundColor: theme.colors.background }]}
     >
-      <View style={styles.body}>
-        <Text
-          style={[
-            styles.logintext,
-            {
-              color: theme.colors.onBackground,
-            },
-          ]}
-        >
-          Anmelden
-        </Text>
-        <View
-          style={[
-            styles.fieldwrapper,
-            { backgroundColor: theme.colors.surface },
-          ]}
-        >
-          <TextInput
-            mode="flat"
-            style={styles.input}
-            placeholder="Base-URL"
-            right={<TextInput.Icon icon="web" />}
-            onChangeText={(text) => setBaseURL(text)}
-            value={baseURL}
-            onSubmitEditing={login}
-          />
-          <TextInput
-            mode="flat"
-            style={styles.input}
-            placeholder="Benutzername"
-            right={<TextInput.Icon icon="account" />}
-            onChangeText={(text) => setUsername(text)}
-            value={username}
-            onSubmitEditing={login}
-          />
-          <TextInput
-            mode="flat"
-            style={styles.input}
-            placeholder="Passwort"
-            secureTextEntry
-            right={<TextInput.Icon icon="lock" />}
-            onChangeText={(text) => setPassword(text)}
-            value={password}
-            onSubmitEditing={login}
-          />
-          {error ? <Text>{error}</Text> : <></>}
-          <Button icon="login" mode="contained" onPress={login}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+        <View style={styles.body}>
+          <Text
+            style={[
+              styles.logintext,
+              {
+                color: theme.colors.onBackground,
+              },
+            ]}
+          >
             Anmelden
-          </Button>
+          </Text>
+          <View
+            style={[
+              styles.fieldwrapper,
+              { backgroundColor: theme.colors.surface },
+            ]}
+          >
+            <TextInput
+              mode="flat"
+              style={styles.input}
+              placeholder="Base-URL"
+              right={<TextInput.Icon icon="web" />}
+              onChangeText={(text) => setBaseURL(text)}
+              value={baseURL}
+              onSubmitEditing={login}
+            />
+            <TextInput
+              mode="flat"
+              style={styles.input}
+              placeholder="Benutzername"
+              right={<TextInput.Icon icon="account" />}
+              onChangeText={(text) => setUsername(text)}
+              value={username}
+              onSubmitEditing={login}
+            />
+            <TextInput
+              mode="flat"
+              style={styles.input}
+              placeholder="Passwort"
+              secureTextEntry
+              right={<TextInput.Icon icon="lock" />}
+              onChangeText={(text) => setPassword(text)}
+              value={password}
+              onSubmitEditing={login}
+            />
+            {error ? <Text>{error}</Text> : <></>}
+            <Button icon="login" mode="contained" onPress={login}>
+              Anmelden
+            </Button>
+          </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </View>
   );
 };

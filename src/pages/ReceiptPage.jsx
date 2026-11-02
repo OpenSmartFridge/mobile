@@ -1,17 +1,32 @@
-import { StyleSheet, Text, View } from "react-native";
-import React from "react";
+import { RefreshControl, StyleSheet, Text, View } from "react-native";
+import React, { useCallback, useState } from "react";
 import { Button, useTheme } from "react-native-paper";
 import { ScrollView } from "react-native";
 import { useApp } from "../context/AppContext";
 import { useEffect } from "react";
+import Recipe from "../components/Recipe";
 
 const ReceiptPage = () => {
   const theme = useTheme();
 
+  const [refreshing, setRefreshing] = useState(false);
+
   const { recipes, getRecipes } = useApp();
 
-  useEffect(async () => {
+  useEffect(() => {
+    const loadRecipes = async () => {
+      await getRecipes();
+    };
+
+    loadRecipes();
+  }, [getRecipes]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
     await getRecipes();
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 500);
   }, []);
 
   return (
@@ -32,7 +47,12 @@ const ReceiptPage = () => {
           ]}
         />
 
-        <ScrollView>
+        <ScrollView
+          contentContainerStyle={styles.scrollView}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
+        >
           {recipes.map((r) => (
             <Recipe
               key={r.Id}
@@ -42,6 +62,7 @@ const ReceiptPage = () => {
               steps={r.steps}
               servings={r.servings}
               isFavorite={r.IsFavorite}
+              id={r.Id}
             />
           ))}
         </ScrollView>

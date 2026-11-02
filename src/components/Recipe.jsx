@@ -1,20 +1,75 @@
-import { StyleSheet, Text, View } from "react-native";
-import React from "react";
-import { useTheme } from "react-native-paper";
+import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
+import React, { useState } from "react";
+import { useTheme, IconButton } from "react-native-paper";
+import { useApp } from "../context/AppContext";
 
 const Recipe = (props) => {
   const theme = useTheme();
+  const [expanded, setExpanded] = useState(false);
+
+  const { getRecipes, baseURL } = useApp();
+
+  const toggleFavorite = async () => {
+    await fetch(baseURL + "/api/toggle_favorite", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        id: props.id,
+      }),
+    });
+
+    await getRecipes();
+  };
+
+  const deleteRecipe = async () => {
+    await fetch(baseURL + "/api/delete_recipe", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        id: props.id,
+      }),
+    });
+
+    await getRecipes();
+  };
 
   return (
-    <View
+    <TouchableOpacity
+      onPress={() => setExpanded((prev) => !prev)}
       style={[
         styles.recipeWrapper,
         { backgroundColor: theme.colors.surfaceVariant },
       ]}
     >
-      <Text style={[styles.name, { color: theme.colors.onSurfaceVariant }]}>
-        {props.name}
-      </Text>
+      <View style={styles.header}>
+        <Text
+          style={[
+            styles.name,
+            { color: theme.colors.onSurfaceVariant, flex: 1 },
+          ]}
+        >
+          {props.name}
+        </Text>
+
+        <View style={styles.actions}>
+          <IconButton
+            icon={props.isFavorite ? "star" : "star-outline"}
+            iconColor={theme.colors.onSurfaceVariant}
+            size={24}
+            onPress={toggleFavorite}
+          />
+          <IconButton
+            icon="delete-outline"
+            iconColor={theme.colors.onSurfaceVariant}
+            size={24}
+            onPress={deleteRecipe}
+          />
+        </View>
+      </View>
 
       <Text
         style={[styles.description, { color: theme.colors.onSurfaceVariant }]}
@@ -27,7 +82,51 @@ const Recipe = (props) => {
           {props.servings} Portionen
         </Text>
       </View>
-    </View>
+
+      {expanded && (
+        <View style={styles.details}>
+          <Text
+            style={[
+              styles.sectionTitle,
+              { color: theme.colors.onSurfaceVariant },
+            ]}
+          >
+            Zutaten
+          </Text>
+          {props.ingredients?.map((ingredient, index) => (
+            <Text
+              key={index}
+              style={[
+                styles.detailText,
+                { color: theme.colors.onSurfaceVariant },
+              ]}
+            >
+              • {ingredient.amount} {ingredient.unit} {ingredient.name}
+            </Text>
+          ))}
+
+          <Text
+            style={[
+              styles.sectionTitle,
+              { color: theme.colors.onSurfaceVariant, marginTop: 10 },
+            ]}
+          >
+            Zubereitung
+          </Text>
+          {props.steps?.map((step, index) => (
+            <Text
+              key={index}
+              style={[
+                styles.detailText,
+                { color: theme.colors.onSurfaceVariant },
+              ]}
+            >
+              {index + 1}. {step}
+            </Text>
+          ))}
+        </View>
+      )}
+    </TouchableOpacity>
   );
 };
 
@@ -41,6 +140,13 @@ const styles = StyleSheet.create({
     marginTop: 15,
     gap: 6,
   },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  actions: {
+    flexDirection: "row",
+  },
   name: {
     fontSize: 16,
     fontWeight: "bold",
@@ -51,5 +157,17 @@ const styles = StyleSheet.create({
   meta: {
     flexDirection: "row",
     justifyContent: "flex-end",
+  },
+  details: {
+    marginTop: 10,
+    gap: 4,
+  },
+  sectionTitle: {
+    fontSize: 15,
+    fontWeight: "bold",
+  },
+  detailText: {
+    fontSize: 14,
+    lineHeight: 20,
   },
 });

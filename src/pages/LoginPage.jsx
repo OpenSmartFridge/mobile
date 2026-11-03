@@ -115,7 +115,11 @@ const LoginPage = () => {
               value={password}
               onSubmitEditing={login}
             />
-            {error ? <Text>{error}</Text> : <></>}
+            {error ? (
+              <Text style={{ color: theme.colors.onSurface }}>{error}</Text>
+            ) : (
+              <></>
+            )}
             <Button icon="login" mode="contained" onPress={login}>
               Anmelden
             </Button>

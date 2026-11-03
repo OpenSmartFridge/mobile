@@ -8,6 +8,7 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import CookieManager from "../lib/cookies";
 import { apiFetch } from "../lib/api";
+import { he } from "react-native-paper-dates";
 
 const AppContext = createContext();
 
@@ -48,10 +49,11 @@ export const AppProvider = ({ children }) => {
   const [loadingBaseURL, setLoadingBaseURL] = useState(true);
   const [loadingAuth, setLoadingAuth] = useState(true);
   const [recipes, setRecipes] = useState([]);
+  const [diet, setDiet] = useState("");
 
   const getProducts = async () => {
     try {
-      const response = await fetch(baseURL + "/api/get_products", {
+      const response = await apiFetch(baseURL, "/api/get_products", {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -71,7 +73,7 @@ export const AppProvider = ({ children }) => {
 
   const getRecipes = useCallback(async () => {
     try {
-      const response = await fetch(baseURL + "/api/get_recipes", {
+      const response = await apiFetch(baseURL, "/api/get_recipes", {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -170,6 +172,31 @@ export const AppProvider = ({ children }) => {
     }
   };
 
+  const getDiet = async () => {
+    try {
+      const response = await apiFetch(baseURL, "/api/me", {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Fehler: ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      setDiet(data?.user?.diet?.String ?? data?.user?.diet ?? "");
+    } catch (error) {
+      console.error("Fehler beim Laden der Diät-Daten:", error);
+    }
+  };
+
+  useEffect(() => {
+    if (!loadingAuth && signedIn && baseURL) {
+      getDiet();
+    }
+  }, [loadingAuth, signedIn, baseURL]);
+
   return (
     <AppContext.Provider
       value={{
@@ -190,6 +217,8 @@ export const AppProvider = ({ children }) => {
         getRecipes,
         recipes,
         setRecipes,
+        diet,
+        setDiet,
       }}
     >
       {children}

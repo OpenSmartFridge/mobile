@@ -3,11 +3,11 @@ import { BottomNavigation, useTheme } from "react-native-paper";
 import { Ionicons } from "@expo/vector-icons";
 import ProductPage from "../pages/ProductPage";
 import ReceiptPage from "../pages/ReceiptPage";
-import SettingsPage from "../pages/SettingsPage";
+import ProfilePage from "../pages/ProfilePage";
 
 const ProductsRoute = () => <ProductPage />;
 const ReceiptsRoute = () => <ReceiptPage />;
-const SettingsRoute = () => <SettingsPage />;
+const ProfileRoute = () => <ProfilePage />;
 
 const NavigationBar = () => {
   const theme = useTheme();
@@ -26,21 +26,17 @@ const NavigationBar = () => {
       unfocusedIcon: "receipt-outline",
     },
     {
-      key: "settings",
-      title: "Einstellungen",
-      focusedIcon: ({ color, size }) => (
-        <Ionicons name="settings" size={size} color={color} />
-      ),
-      unfocusedIcon: ({ color, size }) => (
-        <Ionicons name="settings-outline" size={size} color={color} />
-      ),
+      key: "profile",
+      title: "Profil",
+      focusedIcon: "account",
+      unfocusedIcon: "account-outline",
     },
   ]);
 
   const renderScene = BottomNavigation.SceneMap({
     products: ProductsRoute,
     receipts: ReceiptsRoute,
-    settings: SettingsRoute,
+    profile: ProfileRoute,
   });
 
   return (

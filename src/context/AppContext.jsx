@@ -44,20 +44,19 @@ export const AppProvider = ({ children }) => {
   const [products, setProducts] = useState([]);
   const [page, setPage] = useState(0);
   const [barcode, setBarcode] = useState("");
-  const [scanning, setScanning] = useState(false);
   const [baseURL, setBaseURLState] = useState("");
   const [loadingBaseURL, setLoadingBaseURL] = useState(true);
   const [loadingAuth, setLoadingAuth] = useState(true);
   const [recipes, setRecipes] = useState([]);
-  const [diet, setDiet] = useState("");
+  const [user, setUser] = useState("");
 
   const getProducts = async () => {
+    if (loadingAuth || !signedIn || !baseURL) return;
+
     try {
       const response = await apiFetch(baseURL, "/api/get_products", {
         method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
       });
 
       if (!response.ok) {
@@ -72,12 +71,12 @@ export const AppProvider = ({ children }) => {
   };
 
   const getRecipes = useCallback(async () => {
+    if (loadingAuth || !signedIn || !baseURL) return;
+
     try {
       const response = await apiFetch(baseURL, "/api/get_recipes", {
         method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
       });
 
       if (!response.ok) {
@@ -89,7 +88,7 @@ export const AppProvider = ({ children }) => {
     } catch (error) {
       console.error("Rezepte konnten nicht geladen werden:", error);
     }
-  }, [baseURL]);
+  }, [baseURL, loadingAuth, signedIn]);
 
   useEffect(() => {
     const loadBaseURL = async () => {
@@ -172,7 +171,7 @@ export const AppProvider = ({ children }) => {
     }
   };
 
-  const getDiet = async () => {
+  const getUser = async () => {
     try {
       const response = await apiFetch(baseURL, "/api/me", {
         method: "GET",
@@ -185,15 +184,15 @@ export const AppProvider = ({ children }) => {
 
       const data = await response.json();
 
-      setDiet(data?.user?.diet?.String ?? data?.user?.diet ?? "");
+      setUser(data?.user);
     } catch (error) {
-      console.error("Fehler beim Laden der Diät-Daten:", error);
+      console.error("Fehler beim Laden der User-Daten:", error);
     }
   };
 
   useEffect(() => {
     if (!loadingAuth && signedIn && baseURL) {
-      getDiet();
+      getUser();
     }
   }, [loadingAuth, signedIn, baseURL]);
 
@@ -217,8 +216,9 @@ export const AppProvider = ({ children }) => {
         getRecipes,
         recipes,
         setRecipes,
-        diet,
-        setDiet,
+        user,
+        setUser,
+        getUser,
       }}
     >
       {children}

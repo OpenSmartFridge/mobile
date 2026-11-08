@@ -8,10 +8,11 @@ import CookieManager from "../lib/cookies";
 const AppBar = () => {
   const theme = useTheme();
 
-  const { signedIn, setSignedIn, baseURL, getProducts, getRecipes } = useApp();
+  const { signedIn, setSignedIn, baseURL, getProducts, getRecipes, getUser } =
+    useApp();
 
   const refreshData = async () => {
-    await Promise.all([getProducts(), getRecipes()]);
+    await Promise.all([getProducts(), getRecipes(), getUser()]);
   };
 
   const logout = async () => {

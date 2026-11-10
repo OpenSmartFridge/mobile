@@ -18,6 +18,8 @@ const Product = (props) => {
   const [showModal, setShowModal] = useState(false);
   const [newName, setNewName] = useState(props.name);
 
+  const date = new Date(props.expire);
+
   const deleteProduct = async (id) => {
     await fetch(baseURL + "/api/delete_product", {
       method: "POST",
@@ -61,9 +63,12 @@ const Product = (props) => {
           { backgroundColor: theme.colors.surfaceVariant },
         ]}
       >
-        <TouchableOpacity style={styles.nameWrapper} onPress={openModal}>
+        <TouchableOpacity style={styles.nameWrapper}>
           <Text style={{ color: theme.colors.onSurfaceVariant }}>
             {props.name}
+          </Text>
+          <Text style={{ color: theme.colors.onSurface }}>
+            {date.toLocaleDateString("de-DE")}
           </Text>
         </TouchableOpacity>
         <IconButton

@@ -191,16 +191,19 @@ const ProductPage = () => {
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
         >
-          {products.map((p) => (
-            <Product
-              key={p.Id}
-              style={{ color: theme.colors.onBackground }}
-              name={p.Name}
-              id={p.Id}
-              expire={p.Expire}
-              position={p.Position}
-            />
-          ))}
+          {products
+            .slice()
+            .sort((a, b) => new Date(a.Expire) - new Date(b.Expire))
+            .map((p) => (
+              <Product
+                key={p.Id}
+                style={{ color: theme.colors.onBackground }}
+                name={p.Name}
+                id={p.Id}
+                expire={p.Expire}
+                position={p.Position}
+              />
+            ))}
           {products.length === 0 && (
             <View style={styles.emptyWrapperVertical}>
               <Text

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import React, { useState, useEffect } from "react";
 import { useTheme } from "react-native-paper/src/core/theming";
 import { Button, TextInput } from "react-native-paper";
@@ -83,107 +83,114 @@ const ProfilePage = () => {
     <View
       style={[styles.container, { backgroundColor: theme.colors.background }]}
     >
-      <Text style={[styles.heading, { color: theme.colors.onBackground }]}>
-        Profil
-      </Text>
-      <View style={styles.body}>
-        <View
-          style={[
-            styles.dietWrapper,
-            { backgroundColor: theme.colors.surface },
-          ]}
-        >
-          <TextInput
-            mode="outlined"
-            label="Ernährung"
-            style={styles.input}
-            value={diet}
-            onChangeText={setDiet}
-          />
-          <Button
-            mode="contained"
-            style={styles.dietButton}
-            onPress={updateDiet}
+      <ScrollView>
+        <Text style={[styles.heading, { color: theme.colors.onBackground }]}>
+          Profil
+        </Text>
+        <View style={styles.body}>
+          <View
+            style={[
+              styles.dietWrapper,
+              { backgroundColor: theme.colors.surface },
+            ]}
           >
-            Speichern
-          </Button>
-        </View>
-        <View
-          style={[
-            styles.passwordWrapper,
-            { backgroundColor: theme.colors.surface },
-          ]}
-        >
-          <TextInput
-            mode="outlined"
-            label="altes Passwort"
-            style={styles.input}
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-          />
-          <TextInput
-            mode="outlined"
-            label="neues Passwort"
-            style={[styles.input, styles.secondInput]}
-            value={newPassword}
-            onChangeText={setNewPassword}
-            secureTextEntry
-          />
-
-          {passwordError ? (
-            <View style={styles.passwordErrorWrapper}>
-              <Text
-                style={[
-                  styles.passwordError,
-                  { color: theme.colors.onSurface },
-                ]}
-              >
-                {passwordError}
-              </Text>
-            </View>
-          ) : (
-            <></>
-          )}
-
-          <Button
-            mode="contained"
-            style={styles.passwordButton}
-            onPress={updatePassword}
+            <TextInput
+              mode="outlined"
+              label="Ernährung"
+              style={styles.input}
+              value={diet}
+              onChangeText={setDiet}
+            />
+            <Button
+              mode="contained"
+              style={styles.dietButton}
+              onPress={updateDiet}
+            >
+              Speichern
+            </Button>
+          </View>
+          <View
+            style={[
+              styles.passwordWrapper,
+              { backgroundColor: theme.colors.surface },
+            ]}
           >
-            Ändern
-          </Button>
+            <TextInput
+              mode="outlined"
+              label="altes Passwort"
+              style={styles.input}
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+            />
+            <TextInput
+              mode="outlined"
+              label="neues Passwort"
+              style={[styles.input, styles.secondInput]}
+              value={newPassword}
+              onChangeText={setNewPassword}
+              secureTextEntry
+            />
+
+            {passwordError ? (
+              <View style={styles.passwordErrorWrapper}>
+                <Text
+                  style={[
+                    styles.passwordError,
+                    { color: theme.colors.onSurface },
+                  ]}
+                >
+                  {passwordError}
+                </Text>
+              </View>
+            ) : (
+              <></>
+            )}
+
+            <Button
+              mode="contained"
+              style={styles.passwordButton}
+              onPress={updatePassword}
+            >
+              Ändern
+            </Button>
+          </View>
+          <View
+            style={[
+              styles.apiWrapper,
+              { backgroundColor: theme.colors.surface },
+            ]}
+          >
+            {apiKey ? (
+              <View style={styles.apiKeyWrapper}>
+                <Text style={{ color: theme.colors.onSurface }}>
+                  Wird nur einmal angezeigt
+                </Text>
+                <TextInput
+                  style={styles.input}
+                  editable={false}
+                  multiline={true}
+                  selectTextOnFocus={true}
+                  mode="outlined"
+                  label="Key"
+                  value={apiKey}
+                  right={
+                    <TextInput.Icon
+                      icon="content-copy"
+                      onPress={copyKeyToClipboard}
+                    />
+                  }
+                />
+              </View>
+            ) : (
+              <></>
+            )}
+            <Button mode="contained" onPress={getApiKey}>
+              API Key erstellen und alten löschen
+            </Button>
+          </View>
         </View>
-        <View
-          style={[styles.apiWrapper, { backgroundColor: theme.colors.surface }]}
-        >
-          {apiKey ? (
-            <View style={styles.apiKeyWrapper}>
-              <Text style={{ color: theme.colors.onSurface }}>
-                Wird nur einmal angezeigt
-              </Text>
-              <TextInput
-                style={styles.input}
-                editable={false}
-                mode="outlined"
-                label="Key"
-                value={apiKey}
-                right={
-                  <TextInput.Icon
-                    icon="content-copy"
-                    onPress={copyKeyToClipboard}
-                  />
-                }
-              />
-            </View>
-          ) : (
-            <></>
-          )}
-          <Button mode="contained" onPress={getApiKey}>
-            API Key erstellen und alten löschen
-          </Button>
-        </View>
-      </View>
+      </ScrollView>
     </View>
   );
 };

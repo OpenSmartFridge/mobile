@@ -1,4 +1,10 @@
-import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
+import {
+  StyleSheet,
+  Text,
+  View,
+  TouchableOpacity,
+  Vibration,
+} from "react-native";
 import React, { useState } from "react";
 import {
   IconButton,
@@ -75,13 +81,19 @@ const Product = (props) => {
           icon="pencil"
           size={20}
           style={{ margin: 0 }}
-          onPress={openModal}
+          onPress={() => {
+            openModal();
+            Vibration.vibrate(10);
+          }}
         />
         <IconButton
           icon="delete"
           size={20}
           style={{ margin: 0 }}
-          onPress={() => deleteProduct(props.id)}
+          onPress={() => {
+            deleteProduct(props.id);
+            Vibration.vibrate(10);
+          }}
         />
       </View>
 
@@ -104,11 +116,25 @@ const Product = (props) => {
             value={newName}
             onChangeText={setNewName}
             style={styles.input}
+            onPress={() => Vibration.vibrate(10)}
           />
 
           <View style={styles.modalActions}>
-            <Button onPress={() => setShowModal(false)}>Abbrechen</Button>
-            <Button mode="contained" onPress={() => updateProduct(props.id)}>
+            <Button
+              onPress={() => {
+                setShowModal(false);
+                Vibration.vibrate(10);
+              }}
+            >
+              Abbrechen
+            </Button>
+            <Button
+              mode="contained"
+              onPress={() => {
+                updateProduct(props.id);
+                Vibration.vibrate(10);
+              }}
+            >
               Speichern
             </Button>
           </View>

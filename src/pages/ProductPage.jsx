@@ -24,6 +24,8 @@ import {
 import { useApp } from "../context/AppContext";
 import Product from "../components/Product";
 import { Camera, CameraView } from "expo-camera";
+import { Vibration } from "react-native";
+import ProductSkeleton from "../components/ProductSkeleton";
 
 registerTranslation("de", de);
 
@@ -34,7 +36,7 @@ const ProductPage = () => {
   const [date, setDate] = useState(undefined);
   const [productName, setProductName] = useState("");
 
-  const { products, baseURL, getProducts } = useApp();
+  const { products, baseURL, getProducts, loadingProducts } = useApp();
 
   const [scanning, setScanning] = useState(false);
   const [hasPermission, setHasPermission] = useState(null);
@@ -148,10 +150,14 @@ const ProductPage = () => {
             mode="outlined"
             value={productName}
             onChangeText={setProductName}
+            onPress={() => Vibration.vibrate(10)}
           />
           <TouchableOpacity
             style={styles.input}
-            onPress={() => setShowDatePicker(true)}
+            onPress={() => {
+              setShowDatePicker(true);
+              Vibration.vibrate(10);
+            }}
           >
             <TextInput
               placeholder="Datum"
@@ -171,11 +177,21 @@ const ProductPage = () => {
           <Button
             mode="contained"
             style={styles.addbutton}
-            onPress={addProduct}
+            onPress={() => {
+              addProduct;
+              Vibration.vibrate(10);
+            }}
           >
             Hinzufügen
           </Button>
-          <IconButton icon="barcode" mode="contained" onPress={startScanning} />
+          <IconButton
+            icon="barcode"
+            mode="contained"
+            onPress={() => {
+              startScanning();
+              Vibration.vibrate(10);
+            }}
+          />
         </View>
 
         <View
@@ -191,33 +207,49 @@ const ProductPage = () => {
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
         >
-          {products
-            .slice()
-            .sort((a, b) => new Date(a.Expire) - new Date(b.Expire))
-            .map((p) => (
-              <Product
-                key={p.Id}
-                style={{ color: theme.colors.onBackground }}
-                name={p.Name}
-                id={p.Id}
-                expire={p.Expire}
-                position={p.Position}
-              />
-            ))}
-          {products.length === 0 && (
-            <View style={styles.emptyWrapperVertical}>
-              <Text
-                style={[
-                  styles.emptyTextVertical,
-                  { color: theme.colors.onBackground },
-                ]}
-              >
-                Bitte füge ein Produkt hinzu
-              </Text>
-              <Button mode="text" onPress={openHelp}>
-                Hilfe
-              </Button>
-            </View>
+          {loadingProducts && products.length === 0 ? (
+            <>
+              <ProductSkeleton />
+              <ProductSkeleton />
+              <ProductSkeleton />
+            </>
+          ) : (
+            <>
+              {products
+                .slice()
+                .sort((a, b) => new Date(a.Expire) - new Date(b.Expire))
+                .map((p) => (
+                  <Product
+                    key={p.Id}
+                    style={{ color: theme.colors.onBackground }}
+                    name={p.Name}
+                    id={p.Id}
+                    expire={p.Expire}
+                    position={p.Position}
+                  />
+                ))}
+              {products.length === 0 && (
+                <View style={styles.emptyWrapperVertical}>
+                  <Text
+                    style={[
+                      styles.emptyTextVertical,
+                      { color: theme.colors.onBackground },
+                    ]}
+                  >
+                    Bitte füge ein Produkt hinzu
+                  </Text>
+                  <Button
+                    mode="text"
+                    onPress={() => {
+                      openHelp();
+                      Vibration.vibrate(10);
+                    }}
+                  >
+                    Hilfe
+                  </Button>
+                </View>
+              )}
+            </>
           )}
         </ScrollView>
       </View>
@@ -257,7 +289,10 @@ const ProductPage = () => {
             />
             <Button
               mode="contained"
-              onPress={stopScanning}
+              onPress={() => {
+                stopScanning();
+                Vibration.vibrate(10);
+              }}
               style={styles.closeScanner}
             >
               Abbrechen

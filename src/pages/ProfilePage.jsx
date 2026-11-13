@@ -1,12 +1,17 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
-import React, { useState, useEffect } from "react";
+import { ScrollView, StyleSheet, View, RefreshControl } from "react-native";
+import React, { useState, useEffect, useCallback } from "react";
 import { useTheme } from "react-native-paper/src/core/theming";
-import { Button, TextInput } from "react-native-paper";
+import { Button, Text, TextInput } from "react-native-paper";
 import { useApp } from "../context/AppContext";
 import * as Clipboard from "expo-clipboard";
+import { Dropdown } from "react-native-paper-dropdown";
 
 const ProfilePage = () => {
   const theme = useTheme();
+
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  const [refreshing, setRefreshing] = useState(false);
 
   const { user, baseURL, getUser } = useApp();
 
@@ -17,6 +22,18 @@ const ProfilePage = () => {
   const [diet, setDiet] = useState("");
 
   const [apiKey, setApiKey] = useState("");
+
+  const [dropdownSelected, setDropdownSelected] = useState("");
+  const [notificationBaseURL, setNotificationBaseURL] = useState("");
+  const [gotifyToken, setGotifyToken] = useState("");
+  const [ntfyTopic, setNtfyTopic] = useState("");
+  const [notificationSaved, setNotificationSaved] = useState(false);
+  const [sendedTestNotification, setSendedTestNotification] = useState(false);
+
+  const notifyOptions = [
+    { label: "Gotify", value: "1" },
+    { label: "ntfy", value: "2" },
+  ];
 
   useEffect(() => {
     if (user?.diet?.String) {
@@ -79,11 +96,79 @@ const ProfilePage = () => {
     await Clipboard.setStringAsync(apiKey);
   };
 
+  const insertNotificationProvider = async () => {
+    if (dropdownSelected === "1") {
+      fetch(baseURL + "/api/insert_notification_provider", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          provider: "gotify",
+          base_url: notificationBaseURL,
+          key: gotifyToken,
+          topic: "",
+        }),
+      });
+    } else if (dropdownSelected === "2") {
+      fetch(baseURL + "/api/insert_notification_provider", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          provider: "ntfy",
+          base_url: notificationBaseURL,
+          key: "",
+          topic: ntfyTopic,
+        }),
+      });
+    }
+
+    setNotificationSaved(true);
+    await sleep(2000);
+    setNotificationSaved(false);
+  };
+
+  const sendTestNotification = async () => {
+    fetch(baseURL + "/api/send_test_notification", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        title: "SmartFridge",
+        message: "Es klappt!",
+        priority: 8,
+      }),
+    });
+
+    setSendedTestNotification(true);
+    await sleep(2000);
+    setSendedTestNotification(false);
+  };
+
+  const getProfile = async () => {
+    await getUser();
+  };
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await getProfile;
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 500);
+  }, []);
+
   return (
     <View
       style={[styles.container, { backgroundColor: theme.colors.background }]}
     >
-      <ScrollView>
+      <ScrollView
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      >
         <Text style={[styles.heading, { color: theme.colors.onBackground }]}>
           Profil
         </Text>
@@ -94,12 +179,16 @@ const ProfilePage = () => {
               { backgroundColor: theme.colors.surface },
             ]}
           >
+            <Text mode="headlineLarge" style={styles.settingsTitle}>
+              Ernährungs-Einstellungen
+            </Text>
             <TextInput
               mode="outlined"
               label="Ernährung"
               style={styles.input}
               value={diet}
               onChangeText={setDiet}
+              onSubmitEditing={updateDiet}
             />
             <Button
               mode="contained"
@@ -130,6 +219,7 @@ const ProfilePage = () => {
               value={newPassword}
               onChangeText={setNewPassword}
               secureTextEntry
+              onSubmitEditing={updatePassword}
             />
 
             {passwordError ? (
@@ -153,6 +243,75 @@ const ProfilePage = () => {
               onPress={updatePassword}
             >
               Ändern
+            </Button>
+          </View>
+          <View
+            style={[
+              styles.notifyWrapper,
+              { backgroundColor: theme.colors.surface },
+            ]}
+          >
+            <Dropdown
+              label="Benachrichtiguns Provider"
+              placeholder="Auswählen"
+              mode="outlined"
+              options={notifyOptions}
+              onSelect={setDropdownSelected}
+              value={dropdownSelected}
+            />
+            {dropdownSelected === "1" ? (
+              <>
+                <TextInput
+                  mode="outlined"
+                  label="Base-URL"
+                  style={[styles.input, styles.secondInput]}
+                  value={notificationBaseURL}
+                  onChangeText={setNotificationBaseURL}
+                />
+                <TextInput
+                  mode="outlined"
+                  label="Gotify Token"
+                  style={[styles.input, styles.secondInput]}
+                  value={gotifyToken}
+                  onChangeText={setGotifyToken}
+                  secureTextEntry
+                  onSubmitEditing={insertNotificationProvider}
+                />
+              </>
+            ) : dropdownSelected === "2" ? (
+              <>
+                <TextInput
+                  mode="outlined"
+                  label="Base-URL"
+                  style={[styles.input, styles.secondInput]}
+                  value={notificationBaseURL}
+                  onChangeText={setNotificationBaseURL}
+                />
+                <TextInput
+                  mode="outlined"
+                  label="ntfy Topic"
+                  style={[styles.input, styles.secondInput]}
+                  value={ntfyTopic}
+                  onChangeText={setNtfyTopic}
+                  onSubmitEditing={insertNotificationProvider}
+                />
+              </>
+            ) : (
+              <></>
+            )}
+            <Button
+              mode="contained"
+              style={styles.notificationButton}
+              onPress={insertNotificationProvider}
+            >
+              {notificationSaved ? "Gespeichert" : "Speichern"}
+            </Button>
+            <Button
+              mode="contained"
+              style={styles.notificationButton}
+              onPress={sendTestNotification}
+            >
+              {sendedTestNotification ? "Gesendet" : "Test-Benachrichtigung"}
             </Button>
           </View>
           <View
@@ -248,5 +407,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 15,
+  },
+  settingsTitle: {
+    marginBottom: 8,
+  },
+  notifyWrapper: {
+    marginTop: 15,
+    padding: 15,
+    borderRadius: 15,
+  },
+  notificationButton: {
+    marginTop: 15,
   },
 });

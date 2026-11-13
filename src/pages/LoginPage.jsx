@@ -9,6 +9,7 @@ import React, { useState } from "react";
 import { TextInput, useTheme, Button } from "react-native-paper";
 import { useApp } from "../context/AppContext";
 import CookieManager from "../lib/cookies";
+import { Vibration } from "react-native";
 
 const LoginPage = () => {
   const theme = useTheme();
@@ -95,6 +96,7 @@ const LoginPage = () => {
               onChangeText={(text) => setBaseURL(text)}
               value={baseURL}
               onSubmitEditing={login}
+              onPress={() => Vibration.vibrate(10)}
             />
             <TextInput
               mode="flat"
@@ -104,6 +106,7 @@ const LoginPage = () => {
               onChangeText={(text) => setUsername(text)}
               value={username}
               onSubmitEditing={login}
+              onPress={() => Vibration.vibrate(10)}
             />
             <TextInput
               mode="flat"
@@ -114,13 +117,21 @@ const LoginPage = () => {
               onChangeText={(text) => setPassword(text)}
               value={password}
               onSubmitEditing={login}
+              onPress={() => Vibration.vibrate(10)}
             />
             {error ? (
               <Text style={{ color: theme.colors.onSurface }}>{error}</Text>
             ) : (
               <></>
             )}
-            <Button icon="login" mode="contained" onPress={login}>
+            <Button
+              icon="login"
+              mode="contained"
+              onPress={() => {
+                login();
+                Vibration.vibrate(10);
+              }}
+            >
               Anmelden
             </Button>
           </View>

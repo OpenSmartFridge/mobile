@@ -1,4 +1,10 @@
-import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
+import {
+  StyleSheet,
+  Text,
+  View,
+  TouchableOpacity,
+  Vibration,
+} from "react-native";
 import React, { useState } from "react";
 import { useTheme, IconButton } from "react-native-paper";
 import { useApp } from "../context/AppContext";
@@ -39,7 +45,10 @@ const Recipe = (props) => {
 
   return (
     <TouchableOpacity
-      onPress={() => setExpanded((prev) => !prev)}
+      onPress={() => {
+        setExpanded((prev) => !prev);
+        Vibration.vibrate(10);
+      }}
       style={[
         styles.recipeWrapper,
         { backgroundColor: theme.colors.surfaceVariant },
@@ -60,13 +69,19 @@ const Recipe = (props) => {
             icon={props.isFavorite ? "star" : "star-outline"}
             iconColor={theme.colors.onSurfaceVariant}
             size={24}
-            onPress={toggleFavorite}
+            onPress={() => {
+              toggleFavorite();
+              Vibration.vibrate(10);
+            }}
           />
           <IconButton
             icon="delete-outline"
             iconColor={theme.colors.onSurfaceVariant}
             size={24}
-            onPress={deleteRecipe}
+            onPress={() => {
+              deleteRecipe();
+              Vibration.vibrate(10);
+            }}
           />
         </View>
       </View>

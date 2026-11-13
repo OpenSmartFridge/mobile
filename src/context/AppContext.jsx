@@ -49,44 +49,42 @@ export const AppProvider = ({ children }) => {
   const [loadingAuth, setLoadingAuth] = useState(true);
   const [recipes, setRecipes] = useState([]);
   const [user, setUser] = useState("");
+  const [loadingProducts, setLoadingProducts] = useState(false);
+  const [loadingRecipes, setLoadingRecipes] = useState(false);
 
-  const getProducts = async () => {
+  const getProducts = useCallback(async () => {
     if (loadingAuth || !signedIn || !baseURL) return;
 
+    setLoadingProducts(true);
     try {
       const response = await apiFetch(baseURL, "/api/get_products", {
         method: "GET",
         headers: { "Content-Type": "application/json" },
       });
 
-      if (!response.ok) {
-        throw new Error(`Fehler beim Laden der Produkte: ${response.status}`);
-      }
-
       const data = await response.json();
       setProducts(data ?? []);
-    } catch (error) {
-      console.error("Produkte konnten nicht geladen werden:", error);
+    } catch {
+    } finally {
+      setLoadingProducts(false);
     }
-  };
+  }, [baseURL, loadingAuth, signedIn]);
 
   const getRecipes = useCallback(async () => {
     if (loadingAuth || !signedIn || !baseURL) return;
 
+    setLoadingRecipes(true);
     try {
       const response = await apiFetch(baseURL, "/api/get_recipes", {
         method: "GET",
         headers: { "Content-Type": "application/json" },
       });
 
-      if (!response.ok) {
-        throw new Error(`Fehler beim Laden der Rezepte: ${response.status}`);
-      }
-
       const data = await response.json();
       setRecipes(data ?? []);
-    } catch (error) {
-      console.error("Rezepte konnten nicht geladen werden:", error);
+    } catch {
+    } finally {
+      setLoadingRecipes(false);
     }
   }, [baseURL, loadingAuth, signedIn]);
 
@@ -178,16 +176,10 @@ export const AppProvider = ({ children }) => {
         headers: { "Content-Type": "application/json" },
       });
 
-      if (!response.ok) {
-        throw new Error(`Fehler: ${response.status}`);
-      }
-
       const data = await response.json();
 
       setUser(data?.user);
-    } catch (error) {
-      console.error("Fehler beim Laden der User-Daten:", error);
-    }
+    } catch {}
   };
 
   useEffect(() => {
@@ -219,6 +211,8 @@ export const AppProvider = ({ children }) => {
         user,
         setUser,
         getUser,
+        loadingProducts,
+        loadingRecipes,
       }}
     >
       {children}

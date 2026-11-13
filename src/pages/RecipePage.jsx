@@ -11,15 +11,16 @@ import { ScrollView } from "react-native";
 import { useApp } from "../context/AppContext";
 import { useEffect } from "react";
 import Recipe from "../components/Recipe";
+import RecipeSkeleton from "../components/RecipeSkeleton";
 
-const ReceiptPage = () => {
+const RecipePage = () => {
   const theme = useTheme();
 
   const [refreshing, setRefreshing] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [doneModalVisible, setDoneModalVisible] = useState(false);
 
-  const { recipes, getRecipes, baseURL } = useApp();
+  const { recipes, getRecipes, baseURL, loadingRecipes } = useApp();
 
   useEffect(() => {
     const loadRecipes = async () => {
@@ -88,7 +89,10 @@ const ReceiptPage = () => {
         <View style={styles.generatewrapper}>
           <Button
             mode="contained"
-            onPress={generateRecipe}
+            onPress={() => {
+              generateRecipe;
+              Vibration.vibrate(10);
+            }}
             style={styles.generateButton}
           >
             {generating ? "generieren ..." : "Rezept generieren"}
@@ -96,7 +100,10 @@ const ReceiptPage = () => {
           <IconButton
             icon="refresh"
             mode="contained"
-            onPress={generateFreshRecipe}
+            onPress={() => {
+              generateFreshRecipe;
+              Vibration.vibrate(10);
+            }}
           />
         </View>
         <View
@@ -112,35 +119,50 @@ const ReceiptPage = () => {
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
         >
-          {recipes
-            .slice()
-            .sort((a, b) => new Date(a.CreatedAt) - new Date(b.CreatedAt))
-            .map((r) => (
-              <Recipe
-                key={r.Id}
-                name={r.name}
-                description={r.description}
-                ingredients={r.ingredients}
-                steps={r.steps}
-                servings={r.servings}
-                isFavorite={r.IsFavorite}
-                id={r.Id}
-              />
-            ))}
-          {recipes.length === 0 && (
-            <View style={styles.emptyWrapperVertical}>
-              <Text
-                style={[
-                  styles.emptyTextVertical,
-                  { color: theme.colors.onBackground },
-                ]}
-              >
-                Bitte lasse ein Rezept generieren
-              </Text>
-              <Button mode="text" onPress={openHelp}>
-                Hilfe
-              </Button>
-            </View>
+          {loadingRecipes && recipes.length === 0 ? (
+            <>
+              <RecipeSkeleton />
+              <RecipeSkeleton />
+            </>
+          ) : (
+            <>
+              {recipes
+                .slice()
+                .sort((a, b) => new Date(a.CreatedAt) - new Date(b.CreatedAt))
+                .map((r) => (
+                  <Recipe
+                    key={r.Id}
+                    name={r.name}
+                    description={r.description}
+                    ingredients={r.ingredients}
+                    steps={r.steps}
+                    servings={r.servings}
+                    isFavorite={r.IsFavorite}
+                    id={r.Id}
+                  />
+                ))}
+              {recipes.length === 0 && (
+                <View style={styles.emptyWrapperVertical}>
+                  <Text
+                    style={[
+                      styles.emptyTextVertical,
+                      { color: theme.colors.onBackground },
+                    ]}
+                  >
+                    Bitte lasse ein Rezept generieren
+                  </Text>
+                  <Button
+                    mode="text"
+                    onPress={() => {
+                      openHelp();
+                      Vibration.vibrate(10);
+                    }}
+                  >
+                    Hilfe
+                  </Button>
+                </View>
+              )}
+            </>
           )}
         </ScrollView>
       </View>
@@ -164,7 +186,13 @@ const ReceiptPage = () => {
           >
             Dein neues Rezept wurde erfolgreich erstellt.
           </Text>
-          <Button mode="contained" onPress={() => setDoneModalVisible(false)}>
+          <Button
+            mode="contained"
+            onPress={() => {
+              setDoneModalVisible(false);
+              Vibration.vibrate(10);
+            }}
+          >
             Schließen
           </Button>
         </Modal>
@@ -173,7 +201,7 @@ const ReceiptPage = () => {
   );
 };
 
-export default ReceiptPage;
+export default RecipePage;
 
 const styles = StyleSheet.create({
   container: {

@@ -1,12 +1,13 @@
 import React from "react";
 import { BottomNavigation, useTheme } from "react-native-paper";
+import { Vibration } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import ProductPage from "../pages/ProductPage";
-import ReceiptPage from "../pages/ReceiptPage";
 import ProfilePage from "../pages/ProfilePage";
+import RecipePage from "../pages/RecipePage";
 
 const ProductsRoute = () => <ProductPage />;
-const ReceiptsRoute = () => <ReceiptPage />;
+const RecipeRoute = () => <RecipePage />;
 const ProfileRoute = () => <ProfilePage />;
 
 const NavigationBar = () => {
@@ -20,7 +21,7 @@ const NavigationBar = () => {
       unfocusedIcon: "home-outline",
     },
     {
-      key: "receipts",
+      key: "recipes",
       title: "Rezepte",
       focusedIcon: "receipt",
       unfocusedIcon: "receipt-outline",
@@ -35,14 +36,17 @@ const NavigationBar = () => {
 
   const renderScene = BottomNavigation.SceneMap({
     products: ProductsRoute,
-    receipts: ReceiptsRoute,
+    recipes: RecipeRoute,
     profile: ProfileRoute,
   });
 
   return (
     <BottomNavigation
       navigationState={{ index, routes }}
-      onIndexChange={setIndex}
+      onIndexChange={(index) => {
+        setIndex(index);
+        Vibration.vibrate(10);
+      }}
       renderScene={renderScene}
       barStyle={{ backgroundColor: theme.colors.surface }}
       activeColor={theme.colors.onPrimaryContainer}

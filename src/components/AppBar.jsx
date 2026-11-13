@@ -1,4 +1,10 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  Vibration,
+} from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTheme } from "react-native-paper";
 import { useApp } from "../context/AppContext";
@@ -31,7 +37,13 @@ const AppBar = () => {
         { backgroundColor: theme.colors.elevation.level2 },
       ]}
     >
-      <TouchableOpacity style={styles.headerwrapper} onPress={refreshData}>
+      <TouchableOpacity
+        style={styles.headerwrapper}
+        onPress={() => {
+          refreshData();
+          Vibration.vibrate(10);
+        }}
+      >
         <Text style={[styles.text, { color: theme.colors.onSurface }]}>
           SmartFridge
         </Text>
@@ -40,7 +52,10 @@ const AppBar = () => {
       {signedIn ? (
         <View style={styles.actions}>
           <TouchableOpacity
-            onPress={logout}
+            onPress={() => {
+              logout();
+              Vibration.vibrate(10);
+            }}
             style={[
               styles.action,
               { backgroundColor: theme.colors.surfaceVariant },

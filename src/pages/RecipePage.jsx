@@ -7,7 +7,7 @@ import {
   Portal,
   useTheme,
 } from "react-native-paper";
-import { ScrollView } from "react-native";
+import { ScrollView, Vibration } from "react-native";
 import { useApp } from "../context/AppContext";
 import { useEffect } from "react";
 import Recipe from "../components/Recipe";
@@ -90,7 +90,7 @@ const RecipePage = () => {
           <Button
             mode="contained"
             onPress={() => {
-              generateRecipe;
+              generateRecipe();
               Vibration.vibrate(10);
             }}
             style={styles.generateButton}
@@ -101,7 +101,7 @@ const RecipePage = () => {
             icon="refresh"
             mode="contained"
             onPress={() => {
-              generateFreshRecipe;
+              generateFreshRecipe();
               Vibration.vibrate(10);
             }}
           />

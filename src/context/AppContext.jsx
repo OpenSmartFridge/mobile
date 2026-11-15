@@ -51,6 +51,7 @@ export const AppProvider = ({ children }) => {
   const [user, setUser] = useState("");
   const [loadingProducts, setLoadingProducts] = useState(false);
   const [loadingRecipes, setLoadingRecipes] = useState(false);
+  const [registration, setRegistration] = useState(false);
 
   const getProducts = useCallback(async () => {
     if (loadingAuth || !signedIn || !baseURL) return;
@@ -213,6 +214,8 @@ export const AppProvider = ({ children }) => {
         getUser,
         loadingProducts,
         loadingRecipes,
+        registration,
+        setRegistration,
       }}
     >
       {children}

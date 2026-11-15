@@ -5,6 +5,7 @@ import { Button, Text, TextInput } from "react-native-paper";
 import { useApp } from "../context/AppContext";
 import * as Clipboard from "expo-clipboard";
 import { Dropdown } from "react-native-paper-dropdown";
+import { Vibration } from "react-native";
 
 const ProfilePage = () => {
   const theme = useTheme();
@@ -13,7 +14,7 @@ const ProfilePage = () => {
 
   const [refreshing, setRefreshing] = useState(false);
 
-  const { user, baseURL, getUser } = useApp();
+  const { user, baseURL, getUser, setSignedIn } = useApp();
 
   const [password, setPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -29,6 +30,8 @@ const ProfilePage = () => {
   const [ntfyTopic, setNtfyTopic] = useState("");
   const [notificationSaved, setNotificationSaved] = useState(false);
   const [sendedTestNotification, setSendedTestNotification] = useState(false);
+
+  const [deletePressed, setDeletePressed] = useState(false);
 
   const notifyOptions = [
     { label: "Gotify", value: "1" },
@@ -160,6 +163,32 @@ const ProfilePage = () => {
     }, 500);
   }, []);
 
+  const handleDelete = async () => {
+    if (!deletePressed) {
+      setDeletePressed(true);
+    } else if (deletePressed) {
+      setDeletePressed(false);
+
+      try {
+        const response = await fetch(baseURL + "/api/delete_own_user", {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        });
+
+        const data = await response.json();
+
+        console.log(data);
+
+        if (data.message) {
+          setSignedIn(false);
+          console.log("test");
+        }
+      } catch {}
+    }
+  };
+
   return (
     <View
       style={[styles.container, { backgroundColor: theme.colors.background }]}
@@ -169,9 +198,14 @@ const ProfilePage = () => {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       >
-        <Text style={[styles.heading, { color: theme.colors.onBackground }]}>
-          Profil
-        </Text>
+        <View style={styles.header}>
+          <Text style={[styles.heading, { color: theme.colors.onBackground }]}>
+            Profil
+          </Text>
+          <Text style={[styles.heading, { color: theme.colors.onBackground }]}>
+            {user.username}
+          </Text>
+        </View>
         <View style={styles.body}>
           <View
             style={[
@@ -193,7 +227,10 @@ const ProfilePage = () => {
             <Button
               mode="contained"
               style={styles.dietButton}
-              onPress={updateDiet}
+              onPress={() => {
+                updateDiet();
+                Vibration.vibrate(10);
+              }}
             >
               Speichern
             </Button>
@@ -204,6 +241,9 @@ const ProfilePage = () => {
               { backgroundColor: theme.colors.surface },
             ]}
           >
+            <Text mode="headlineLarge" style={styles.settingsTitle}>
+              Passwort-Einstellungen
+            </Text>
             <TextInput
               mode="outlined"
               label="altes Passwort"
@@ -240,7 +280,10 @@ const ProfilePage = () => {
             <Button
               mode="contained"
               style={styles.passwordButton}
-              onPress={updatePassword}
+              onPress={() => {
+                updatePassword();
+                Vibration.vibrate(10);
+              }}
             >
               Ändern
             </Button>
@@ -251,6 +294,9 @@ const ProfilePage = () => {
               { backgroundColor: theme.colors.surface },
             ]}
           >
+            <Text mode="headlineLarge" style={styles.settingsTitle}>
+              Benachrichtigungs-Einstellungen
+            </Text>
             <Dropdown
               label="Benachrichtiguns Provider"
               placeholder="Auswählen"
@@ -302,14 +348,20 @@ const ProfilePage = () => {
             <Button
               mode="contained"
               style={styles.notificationButton}
-              onPress={insertNotificationProvider}
+              onPress={() => {
+                insertNotificationProvider();
+                Vibration.vibrate(10);
+              }}
             >
               {notificationSaved ? "Gespeichert" : "Speichern"}
             </Button>
             <Button
               mode="contained"
               style={styles.notificationButton}
-              onPress={sendTestNotification}
+              onPress={() => {
+                sendTestNotification();
+                Vibration.vibrate(10);
+              }}
             >
               {sendedTestNotification ? "Gesendet" : "Test-Benachrichtigung"}
             </Button>
@@ -320,6 +372,9 @@ const ProfilePage = () => {
               { backgroundColor: theme.colors.surface },
             ]}
           >
+            <Text mode="headlineLarge" style={styles.settingsTitle}>
+              API-Einstellungen
+            </Text>
             {apiKey ? (
               <View style={styles.apiKeyWrapper}>
                 <Text style={{ color: theme.colors.onSurface }}>
@@ -336,7 +391,10 @@ const ProfilePage = () => {
                   right={
                     <TextInput.Icon
                       icon="content-copy"
-                      onPress={copyKeyToClipboard}
+                      onPress={() => {
+                        copyKeyToClipboard();
+                        Vibration.vibrate(10);
+                      }}
                     />
                   }
                 />
@@ -344,8 +402,36 @@ const ProfilePage = () => {
             ) : (
               <></>
             )}
-            <Button mode="contained" onPress={getApiKey}>
+            <Button
+              mode="contained"
+              onPress={() => {
+                getApiKey();
+                Vibration.vibrate(10);
+              }}
+            >
               API Key erstellen und alten löschen
+            </Button>
+          </View>
+
+          <View
+            style={[
+              styles.deleteWrapper,
+              { backgroundColor: theme.colors.surface },
+            ]}
+          >
+            <Button
+              mode="contained"
+              onPress={() => {
+                handleDelete();
+                Vibration.vibrate(10);
+              }}
+              style={{
+                backgroundColor: theme.colors.error,
+              }}
+            >
+              <Text style={{ color: theme.colors.onError, fontWeight: 700 }}>
+                {deletePressed ? "bist du dir sicher?" : "Account löschen"}
+              </Text>
             </Button>
           </View>
         </View>
@@ -418,5 +504,14 @@ const styles = StyleSheet.create({
   },
   notificationButton: {
     marginTop: 15,
+  },
+  deleteWrapper: {
+    marginTop: 15,
+    padding: 15,
+    borderRadius: 15,
+  },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
   },
 });

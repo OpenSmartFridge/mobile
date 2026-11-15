@@ -14,7 +14,7 @@ import { Vibration } from "react-native";
 const LoginPage = () => {
   const theme = useTheme();
 
-  const { baseURL, setBaseURL, setSignedIn } = useApp();
+  const { baseURL, setBaseURL, setSignedIn, setRegistration } = useApp();
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -61,8 +61,7 @@ const LoginPage = () => {
 
       setSignedIn(true);
     } catch (error) {
-      console.error("Login-Fehler:", error);
-      setError("Server nicht erreichbar.");
+      setError("Login Fehler: Bitte überprüfe deine Login Daten");
     }
   };
 
@@ -133,6 +132,14 @@ const LoginPage = () => {
               }}
             >
               Anmelden
+            </Button>
+            <Button
+              onPress={() => {
+                setRegistration(true);
+                Vibration.vibrate(10);
+              }}
+            >
+              Registrieren
             </Button>
           </View>
         </View>

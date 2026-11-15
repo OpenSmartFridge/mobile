@@ -178,7 +178,7 @@ const ProductPage = () => {
             mode="contained"
             style={styles.addbutton}
             onPress={() => {
-              addProduct;
+              addProduct();
               Vibration.vibrate(10);
             }}
           >

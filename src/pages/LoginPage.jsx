@@ -23,13 +23,15 @@ const LoginPage = () => {
 
   const login = async () => {
     setError("");
+    const normalizedBaseURL = baseURL.trim().replace(/\/+$/, "");
 
     try {
-      const response = await fetch(`${baseURL}/api/login`, {
+      const response = await fetch(`${normalizedBaseURL}/api/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify({
           username,
           password,
@@ -50,14 +52,9 @@ const LoginPage = () => {
 
       const setCookie = response.headers.get("set-cookie");
 
-      if (!setCookie) {
-        setError("Server hat keinen Session-Cookie zurückgegeben.");
-        return;
+      if (setCookie) {
+        await CookieManager.save(setCookie);
       }
-
-      await CookieManager.save(setCookie);
-
-      console.log("Session-Cookie gespeichert!");
 
       setSignedIn(true);
     } catch (error) {

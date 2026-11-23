@@ -111,29 +111,22 @@ export const AppProvider = ({ children }) => {
         setLoadingAuth(false);
       }
       try {
-        const cookie = await CookieManager.get();
+        const response = await apiFetch(baseURL, "/api/me");
 
-        if (cookie) {
-          const response = await apiFetch(baseURL, "/api/me");
+        if (response.ok) {
+          const data = await response.json();
+          const userId = Number(data?.user?.id);
 
-          if (response.ok) {
-            const data = await response.json();
-            const userId = Number(data?.user?.id);
-
-            if (userId !== 0) {
-              setSignedInState(true);
-              await AuthCache.write({ signedIn: true });
-            } else {
-              await CookieManager.clear();
-              await AuthCache.clear();
-              setSignedInState(false);
-            }
+          if (userId !== 0) {
+            setSignedInState(true);
+            await AuthCache.write({ signedIn: true });
           } else {
             await CookieManager.clear();
             await AuthCache.clear();
             setSignedInState(false);
           }
         } else {
+          await CookieManager.clear();
           await AuthCache.clear();
           setSignedInState(false);
         }
@@ -147,10 +140,10 @@ export const AppProvider = ({ children }) => {
       }
     };
 
-    if (!loadingBaseURL) {
+    if (!loadingBaseURL && baseURL) {
       loadAuth();
     }
-  }, [loadingBaseURL, baseURL]);
+  }, [loadingBaseURL]);
 
   const setBaseURL = (url) => {
     setBaseURLState(url);
@@ -159,9 +152,11 @@ export const AppProvider = ({ children }) => {
 
   const setSignedIn = (value, token = null) => {
     setSignedInState(value);
-    if (value && token) {
-      setAuthTokenState(token);
-      AsyncStorage.setItem(AUTH_TOKEN_KEY, token);
+    if (value) {
+      if (token) {
+        setAuthTokenState(token);
+        AsyncStorage.setItem(AUTH_TOKEN_KEY, token);
+      }
       AuthCache.write({ signedIn: true });
     } else {
       setAuthTokenState(null);

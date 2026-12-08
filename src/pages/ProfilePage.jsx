@@ -1,11 +1,12 @@
 import { ScrollView, StyleSheet, View, RefreshControl } from "react-native";
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, version } from "react";
 import { useTheme } from "react-native-paper/src/core/theming";
-import { Button, Text, TextInput } from "react-native-paper";
+import { Button, HelperText, Text, TextInput } from "react-native-paper";
 import { useApp } from "../context/AppContext";
 import * as Clipboard from "expo-clipboard";
 import { Dropdown } from "react-native-paper-dropdown";
 import { Vibration } from "react-native";
+import * as Application from "expo-application";
 
 const ProfilePage = () => {
   const theme = useTheme();
@@ -37,6 +38,9 @@ const ProfilePage = () => {
     { label: "Gotify", value: "1" },
     { label: "ntfy", value: "2" },
   ];
+
+  const appVersion = Application.nativeApplicationVersion;
+  const buildNumber = Application.nativeBuildVersion;
 
   useEffect(() => {
     if (user?.diet?.String) {
@@ -434,6 +438,11 @@ const ProfilePage = () => {
               </Text>
             </Button>
           </View>
+          <View style={styles.version}>
+            <HelperText>
+              Version {appVersion} ({buildNumber})
+            </HelperText>
+          </View>
         </View>
       </ScrollView>
     </View>
@@ -513,5 +522,9 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
+  },
+  version: {
+    justifyContent: "center",
+    alignItems: "center",
   },
 });

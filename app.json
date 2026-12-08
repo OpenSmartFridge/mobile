@@ -28,6 +28,12 @@
     "plugins": [
       "expo-status-bar",
       "expo-secure-store"
-    ]
+    ],
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/22dace5f-8591-45e8-80dc-e84241d6a305"
+    }
   }
 }

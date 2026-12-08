@@ -51,14 +51,6 @@ const ProductPage = () => {
     })();
   }, []);
 
-  useEffect(() => {
-    const loadProducts = async () => {
-      await getProducts();
-    };
-
-    loadProducts();
-  }, [getProducts]);
-
   const onConfirmDate = ({ date }) => {
     setShowDatePicker(false);
     setDate(date);

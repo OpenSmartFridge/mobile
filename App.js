@@ -4,13 +4,25 @@ import {
   PaperProvider,
   useTheme,
 } from "react-native-paper";
+import { useEffect } from "react";
 import Home from "./src/Home";
 import { AppProvider } from "./src/context/AppContext";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useColorScheme } from "react-native";
+import * as ScreenCapture from "expo-screen-capture";
 
 export default function App() {
   const colorScheme = useColorScheme();
+
+  useEffect(() => {
+    const allowScreenCapture = async () => {
+      if (await ScreenCapture.isAvailableAsync()) {
+        await ScreenCapture.allowScreenCaptureAsync();
+      }
+    };
+
+    allowScreenCapture();
+  }, []);
 
   const lightTheme = {
     ...MD3LightTheme,

@@ -56,7 +56,7 @@ const LoginPage = () => {
         await CookieManager.save(setCookie);
       }
 
-      setSignedIn(true);
+      await setSignedIn(true);
     } catch (error) {
       setError("Login Fehler: Bitte überprüfe deine Login Daten");
     }

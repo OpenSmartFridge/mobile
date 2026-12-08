@@ -9,6 +9,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import CookieManager from "../lib/cookies";
 import { apiFetch } from "../lib/api";
 import { he } from "react-native-paper-dates";
+import {
+  removeSecretAsync,
+  setSecretAsync,
+} from "../lib/secureStorage";
 
 const AppContext = createContext();
 
@@ -65,7 +69,8 @@ export const AppProvider = ({ children }) => {
 
       const data = await response.json();
       setProducts(data ?? []);
-    } catch {
+    } catch (error) {
+      console.error("Produkte konnten nicht geladen werden:", error);
     } finally {
       setLoadingProducts(false);
     }
@@ -150,17 +155,18 @@ export const AppProvider = ({ children }) => {
     AsyncStorage.setItem(BASE_URL_KEY, url);
   };
 
-  const setSignedIn = (value, token = null) => {
-    setSignedInState(value);
+  const setSignedIn = async (value, token = null) => {
     if (value) {
       if (token) {
+        await setSecretAsync(AUTH_TOKEN_KEY, token);
         setAuthTokenState(token);
-        AsyncStorage.setItem(AUTH_TOKEN_KEY, token);
       }
+      setSignedInState(true);
       AuthCache.write({ signedIn: true });
     } else {
+      await removeSecretAsync(AUTH_TOKEN_KEY);
       setAuthTokenState(null);
-      AsyncStorage.removeItem(AUTH_TOKEN_KEY);
+      setSignedInState(false);
       AuthCache.clear();
     }
   };
@@ -180,9 +186,10 @@ export const AppProvider = ({ children }) => {
 
   useEffect(() => {
     if (!loadingAuth && signedIn && baseURL) {
+      getProducts();
       getUser();
     }
-  }, [loadingAuth, signedIn, baseURL]);
+  }, [loadingAuth, signedIn, baseURL, getProducts]);
 
   return (
     <AppContext.Provider

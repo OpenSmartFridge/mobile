@@ -182,7 +182,7 @@ const ProfilePage = () => {
         console.log(data);
 
         if (data.message) {
-          setSignedIn(false);
+          await setSignedIn(false);
           console.log("test");
         }
       } catch {}

@@ -27,7 +27,7 @@ const AppBar = () => {
     });
 
     await CookieManager.clear();
-    setSignedIn(false);
+    await setSignedIn(false);
   };
 
   return (

@@ -9,4 +9,4 @@ jobs:
     name: Send updates
     type: update
     params:
-      channel: main
+      channel: production

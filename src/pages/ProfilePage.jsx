@@ -54,9 +54,7 @@ const ProfilePage = () => {
 
     try {
       if (!Updates.isEnabled) {
-        setUpdateError(
-          "OTA-Updates sind für diese Installation nicht aktiviert.",
-        );
+        setUpdateError("OTA-Updates sind für diese Installation nicht aktiviert.");
         return;
       }
 
@@ -486,7 +484,7 @@ const ProfilePage = () => {
             ]}
           >
             <Text mode="headlineLarge" style={styles.settingsTitle}>
-              Over-The-Air-Updates
+              OTA-Updates
             </Text>
             <Text>Channel: {Updates.channel ?? "nicht verfügbar"}</Text>
             <Text>

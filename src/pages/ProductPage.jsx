@@ -22,6 +22,7 @@ import {
   de,
 } from "react-native-paper-dates";
 import { useApp } from "../context/AppContext";
+import { apiFetch } from "../lib/api";
 import Product from "../components/Product";
 import { Camera, CameraView } from "expo-camera";
 import { Vibration } from "react-native";
@@ -60,7 +61,7 @@ const ProductPage = () => {
     try {
       let response;
       if (/^\d+$/.test(productName)) {
-        response = await fetch(baseURL + "/api/create_product_barcode", {
+        response = await apiFetch(baseURL, "/api/create_product_barcode", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -71,7 +72,7 @@ const ProductPage = () => {
           }),
         });
       } else {
-        response = await fetch(baseURL + "/api/create_product", {
+        response = await apiFetch(baseURL, "/api/create_product", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",

@@ -8,7 +8,7 @@ import {
 import React, { useState } from "react";
 import { TextInput, useTheme, Button } from "react-native-paper";
 import { useApp } from "../context/AppContext";
-import CookieManager from "../lib/cookies";
+import { apiFetch } from "../lib/api";
 import { Vibration } from "react-native";
 
 const LoginPage = () => {
@@ -26,39 +26,39 @@ const LoginPage = () => {
     const normalizedBaseURL = baseURL.trim().replace(/\/+$/, "");
 
     try {
-      const response = await fetch(`${normalizedBaseURL}/api/login`, {
+      const response = await apiFetch(normalizedBaseURL, "/api/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        credentials: "include",
         body: JSON.stringify({
           username,
           password,
         }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => null);
 
       if (!response.ok) {
-        setError(data?.error || "Anmeldung fehlgeschlagen.");
+        setError(
+          data?.error ||
+            (response.status === 400 || response.status === 401
+              ? "Benutzername oder Passwort sind falsch."
+              : `Anmeldung fehlgeschlagen (HTTP ${response.status}).`),
+        );
         return;
       }
 
       if (!data?.user?.id) {
-        setError("Ungültige Serverantwort.");
+        setError("Der Server hat keine gültige Login-Antwort zurückgegeben.");
         return;
       }
 
-      const setCookie = response.headers.get("set-cookie");
-
-      if (setCookie) {
-        await CookieManager.save(setCookie);
-      }
-
       await setSignedIn(true);
-    } catch (error) {
-      setError("Login Fehler: Bitte überprüfe deine Login Daten");
+    } catch {
+      setError(
+        "Der Server ist nicht erreichbar. Prüfe Base-URL und Netzwerkverbindung.",
+      );
     }
   };
 
@@ -89,6 +89,8 @@ const LoginPage = () => {
               style={styles.input}
               placeholder="Base-URL"
               right={<TextInput.Icon icon="web" />}
+              autoCapitalize="none"
+              autoCorrect={false}
               onChangeText={(text) => setBaseURL(text)}
               value={baseURL}
               onSubmitEditing={login}
@@ -99,6 +101,8 @@ const LoginPage = () => {
               style={styles.input}
               placeholder="Benutzername"
               right={<TextInput.Icon icon="account" />}
+              autoCapitalize="none"
+              autoCorrect={false}
               onChangeText={(text) => setUsername(text)}
               value={username}
               onSubmitEditing={login}

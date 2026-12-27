@@ -7,6 +7,8 @@ import * as Clipboard from "expo-clipboard";
 import { Dropdown } from "react-native-paper-dropdown";
 import { Vibration } from "react-native";
 import * as Application from "expo-application";
+import * as Updates from "expo-updates";
+import { apiFetch } from "../lib/api";
 
 const ProfilePage = () => {
   const theme = useTheme();
@@ -33,6 +35,9 @@ const ProfilePage = () => {
   const [sendedTestNotification, setSendedTestNotification] = useState(false);
 
   const [deletePressed, setDeletePressed] = useState(false);
+  const [checkingUpdates, setCheckingUpdates] = useState(false);
+  const [updateStatus, setUpdateStatus] = useState("");
+  const [updateError, setUpdateError] = useState("");
 
   const notifyOptions = [
     { label: "Gotify", value: "1" },
@@ -41,6 +46,40 @@ const ProfilePage = () => {
 
   const appVersion = Application.nativeApplicationVersion;
   const buildNumber = Application.nativeBuildVersion;
+
+  const checkForUpdates = async () => {
+    setCheckingUpdates(true);
+    setUpdateStatus("");
+    setUpdateError("");
+
+    try {
+      if (!Updates.isEnabled) {
+        setUpdateError("OTA-Updates sind für diese Installation nicht aktiviert.");
+        return;
+      }
+
+      const update = await Updates.checkForUpdateAsync();
+      if (!update.isAvailable) {
+        setUpdateStatus("Die App ist auf dem neuesten Stand.");
+        return;
+      }
+
+      const result = await Updates.fetchUpdateAsync();
+      if (!result.isNew) {
+        setUpdateStatus("Es wurde kein neues Update geladen.");
+        return;
+      }
+
+      setUpdateStatus("Update geladen. Die App wird neu gestartet.");
+      await Updates.reloadAsync();
+    } catch (error) {
+      setUpdateError(
+        error instanceof Error ? error.message : "Unbekannter Update-Fehler.",
+      );
+    } finally {
+      setCheckingUpdates(false);
+    }
+  };
 
   useEffect(() => {
     if (user?.diet?.String) {
@@ -53,7 +92,7 @@ const ProfilePage = () => {
   }, [user]);
 
   const updateDiet = async () => {
-    await fetch(baseURL + "/api/update_diet", {
+    await apiFetch(baseURL, "/api/update_diet", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -65,7 +104,7 @@ const ProfilePage = () => {
 
   const updatePassword = async () => {
     try {
-      const response = await fetch(baseURL + "/api/update_password", {
+      const response = await apiFetch(baseURL, "/api/update_password", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -87,7 +126,7 @@ const ProfilePage = () => {
   };
 
   const getApiKey = async () => {
-    const response = await fetch(baseURL + "/api/create_key", {
+    const response = await apiFetch(baseURL, "/api/create_key", {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -105,7 +144,7 @@ const ProfilePage = () => {
 
   const insertNotificationProvider = async () => {
     if (dropdownSelected === "1") {
-      fetch(baseURL + "/api/insert_notification_provider", {
+      apiFetch(baseURL, "/api/insert_notification_provider", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -118,7 +157,7 @@ const ProfilePage = () => {
         }),
       });
     } else if (dropdownSelected === "2") {
-      fetch(baseURL + "/api/insert_notification_provider", {
+      apiFetch(baseURL, "/api/insert_notification_provider", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -138,7 +177,7 @@ const ProfilePage = () => {
   };
 
   const sendTestNotification = async () => {
-    fetch(baseURL + "/api/send_test_notification", {
+    apiFetch(baseURL, "/api/send_test_notification", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -174,7 +213,7 @@ const ProfilePage = () => {
       setDeletePressed(false);
 
       try {
-        const response = await fetch(baseURL + "/api/delete_own_user", {
+        const response = await apiFetch(baseURL, "/api/delete_own_user", {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
@@ -438,6 +477,41 @@ const ProfilePage = () => {
               </Text>
             </Button>
           </View>
+          <View
+            style={[
+              styles.updateWrapper,
+              { backgroundColor: theme.colors.surface },
+            ]}
+          >
+            <Text mode="headlineLarge" style={styles.settingsTitle}>
+              OTA-Updates
+            </Text>
+            <Text>Channel: {Updates.channel ?? "nicht verfügbar"}</Text>
+            <Text>
+              Runtime-Version: {Updates.runtimeVersion ?? "nicht verfügbar"}
+            </Text>
+            <Text>
+              Update-ID:{" "}
+              {Updates.updateId ??
+                (Updates.isEmbeddedLaunch
+                  ? "eingebettetes Update"
+                  : "nicht verfügbar")}
+            </Text>
+            {updateStatus ? <Text>{updateStatus}</Text> : null}
+            {updateError ? (
+              <Text style={{ color: theme.colors.error }}>
+                Update-Fehler: {updateError}
+              </Text>
+            ) : null}
+            <Button
+              mode="contained"
+              onPress={checkForUpdates}
+              loading={checkingUpdates}
+              disabled={checkingUpdates}
+            >
+              Nach Updates suchen
+            </Button>
+          </View>
           <View style={styles.version}>
             <HelperText>
               Version {appVersion} ({buildNumber})
@@ -518,6 +592,12 @@ const styles = StyleSheet.create({
     marginTop: 15,
     padding: 15,
     borderRadius: 15,
+  },
+  updateWrapper: {
+    marginTop: 15,
+    padding: 15,
+    borderRadius: 15,
+    gap: 8,
   },
   header: {
     flexDirection: "row",

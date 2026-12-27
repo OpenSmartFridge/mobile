@@ -12,6 +12,7 @@ import { useApp } from "../context/AppContext";
 import { useEffect } from "react";
 import Recipe from "../components/Recipe";
 import RecipeSkeleton from "../components/RecipeSkeleton";
+import { apiFetch } from "../lib/api";
 
 const RecipePage = () => {
   const theme = useTheme();
@@ -47,7 +48,7 @@ const RecipePage = () => {
   const generateRecipe = async () => {
     setGenerating(true);
 
-    await fetch(baseURL + "/api/generate_recipe", {
+    await apiFetch(baseURL, "/api/generate_recipe", {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -62,7 +63,7 @@ const RecipePage = () => {
   const generateFreshRecipe = async () => {
     setGenerating(true);
 
-    await fetch(baseURL + "/api/generate_fresh_recipe", {
+    await apiFetch(baseURL, "/api/generate_fresh_recipe", {
       method: "GET",
       headers: {
         "Content-Type": "application/json",

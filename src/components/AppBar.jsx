@@ -9,7 +9,6 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTheme } from "react-native-paper";
 import { useApp } from "../context/AppContext";
 import { apiFetch } from "../lib/api";
-import CookieManager from "../lib/cookies";
 
 const AppBar = () => {
   const theme = useTheme();
@@ -26,7 +25,6 @@ const AppBar = () => {
       method: "GET",
     });
 
-    await CookieManager.clear();
     await setSignedIn(false);
   };
 

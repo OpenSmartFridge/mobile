@@ -15,6 +15,7 @@ import {
   TextInput,
 } from "react-native-paper";
 import { useApp } from "../context/AppContext";
+import { apiFetch } from "../lib/api";
 
 const Product = (props) => {
   const theme = useTheme();
@@ -27,7 +28,7 @@ const Product = (props) => {
   const date = new Date(props.expire);
 
   const deleteProduct = async (id) => {
-    await fetch(baseURL + "/api/delete_product", {
+    await apiFetch(baseURL, "/api/delete_product", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -39,7 +40,7 @@ const Product = (props) => {
   };
 
   const updateProduct = async (id) => {
-    await fetch(baseURL + "/api/update_product", {
+    await apiFetch(baseURL, "/api/update_product", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

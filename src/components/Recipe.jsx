@@ -8,6 +8,7 @@ import {
 import React, { useState } from "react";
 import { useTheme, IconButton } from "react-native-paper";
 import { useApp } from "../context/AppContext";
+import { apiFetch } from "../lib/api";
 
 const Recipe = (props) => {
   const theme = useTheme();
@@ -16,7 +17,7 @@ const Recipe = (props) => {
   const { getRecipes, baseURL } = useApp();
 
   const toggleFavorite = async () => {
-    await fetch(baseURL + "/api/toggle_favorite", {
+    await apiFetch(baseURL, "/api/toggle_favorite", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -30,7 +31,7 @@ const Recipe = (props) => {
   };
 
   const deleteRecipe = async () => {
-    await fetch(baseURL + "/api/delete_recipe", {
+    await apiFetch(baseURL, "/api/delete_recipe", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

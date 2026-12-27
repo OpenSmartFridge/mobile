@@ -6,7 +6,6 @@ import {
   useState,
 } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import CookieManager from "../lib/cookies";
 import { apiFetch } from "../lib/api";
 import { he } from "react-native-paper-dates";
 import {
@@ -57,6 +56,22 @@ export const AppProvider = ({ children }) => {
   const [loadingRecipes, setLoadingRecipes] = useState(false);
   const [registration, setRegistration] = useState(false);
 
+  const setSignedIn = useCallback(async (value, token = null) => {
+    if (value) {
+      if (token) {
+        await setSecretAsync(AUTH_TOKEN_KEY, token);
+        setAuthTokenState(token);
+      }
+      setSignedInState(true);
+      AuthCache.write({ signedIn: true });
+    } else {
+      setAuthTokenState(null);
+      setSignedInState(false);
+      AuthCache.clear();
+      await removeSecretAsync(AUTH_TOKEN_KEY);
+    }
+  }, []);
+
   const getProducts = useCallback(async () => {
     if (loadingAuth || !signedIn || !baseURL) return;
 
@@ -67,6 +82,11 @@ export const AppProvider = ({ children }) => {
         headers: { "Content-Type": "application/json" },
       });
 
+      if (response.status === 401) {
+        await setSignedIn(false);
+        return;
+      }
+
       const data = await response.json();
       setProducts(data ?? []);
     } catch (error) {
@@ -74,7 +94,7 @@ export const AppProvider = ({ children }) => {
     } finally {
       setLoadingProducts(false);
     }
-  }, [baseURL, loadingAuth, signedIn]);
+  }, [baseURL, loadingAuth, signedIn, setSignedIn]);
 
   const getRecipes = useCallback(async () => {
     if (loadingAuth || !signedIn || !baseURL) return;
@@ -86,13 +106,18 @@ export const AppProvider = ({ children }) => {
         headers: { "Content-Type": "application/json" },
       });
 
+      if (response.status === 401) {
+        await setSignedIn(false);
+        return;
+      }
+
       const data = await response.json();
       setRecipes(data ?? []);
     } catch {
     } finally {
       setLoadingRecipes(false);
     }
-  }, [baseURL, loadingAuth, signedIn]);
+  }, [baseURL, loadingAuth, signedIn, setSignedIn]);
 
   useEffect(() => {
     const loadBaseURL = async () => {
@@ -120,23 +145,18 @@ export const AppProvider = ({ children }) => {
 
         if (response.ok) {
           const data = await response.json();
-          const userId = Number(data?.user?.id);
 
-          if (userId !== 0) {
+          if (data?.user) {
             setSignedInState(true);
             await AuthCache.write({ signedIn: true });
           } else {
-            await CookieManager.clear();
-            await AuthCache.clear();
-            setSignedInState(false);
+            await setSignedIn(false);
           }
-        } else {
-          await CookieManager.clear();
-          await AuthCache.clear();
-          setSignedInState(false);
+        } else if (response.status === 401) {
+          await setSignedIn(false);
         }
       } catch (error) {
-        console.error("Chache Error: ", error);
+        console.error("Authentifizierung konnte nicht geprüft werden:", error);
         if (!cached?.signedIn) {
           setSignedInState(false);
         }
@@ -145,30 +165,20 @@ export const AppProvider = ({ children }) => {
       }
     };
 
-    if (!loadingBaseURL && baseURL) {
-      loadAuth();
+    if (loadingBaseURL) return;
+
+    if (!baseURL) {
+      setLoadingAuth(false);
+      return;
     }
+
+    setLoadingAuth(true);
+    loadAuth();
   }, [loadingBaseURL]);
 
   const setBaseURL = (url) => {
     setBaseURLState(url);
     AsyncStorage.setItem(BASE_URL_KEY, url);
-  };
-
-  const setSignedIn = async (value, token = null) => {
-    if (value) {
-      if (token) {
-        await setSecretAsync(AUTH_TOKEN_KEY, token);
-        setAuthTokenState(token);
-      }
-      setSignedInState(true);
-      AuthCache.write({ signedIn: true });
-    } else {
-      await removeSecretAsync(AUTH_TOKEN_KEY);
-      setAuthTokenState(null);
-      setSignedInState(false);
-      AuthCache.clear();
-    }
   };
 
   const getUser = async () => {
@@ -178,9 +188,20 @@ export const AppProvider = ({ children }) => {
         headers: { "Content-Type": "application/json" },
       });
 
+      if (response.status === 401) {
+        await setSignedIn(false);
+        return;
+      }
+
+      if (!response.ok) return;
+
       const data = await response.json();
 
-      setUser(data?.user);
+      if (data?.user) {
+        setUser(data.user);
+      } else {
+        await setSignedIn(false);
+      }
     } catch {}
   };
 

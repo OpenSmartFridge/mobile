@@ -3,7 +3,7 @@
     "name": "SmartFridge",
     "slug": "SmartFridge",
     "owner": "opensmartfridge",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/logo.png",
     "userInterfaceStyle": "automatic",
@@ -33,7 +33,10 @@
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/22dace5f-8591-45e8-80dc-e84241d6a305"
+      "url": "https://u.expo.dev/22dace5f-8591-45e8-80dc-e84241d6a305",
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      }
     }
   }
 }

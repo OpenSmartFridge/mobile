@@ -8,7 +8,7 @@ import {
 import React, { useState } from "react";
 import { TextInput, useTheme, Button } from "react-native-paper";
 import { useApp } from "../context/AppContext";
-import CookieManager from "../lib/cookies";
+import { apiFetch } from "../lib/api";
 import { Vibration } from "react-native";
 
 const RegistrationPage = () => {
@@ -18,10 +18,15 @@ const RegistrationPage = () => {
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
 
   const registrate = async () => {
+    setMessage("");
+    setError("");
+
     try {
-      fetch(`${baseURL}/api/create_user`, {
+      const response = await apiFetch(baseURL, "/api/create_user", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -31,10 +36,28 @@ const RegistrationPage = () => {
           password,
         }),
       });
-    } catch {
-    } finally {
-      setRegistration(false);
+
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        setError(
+          data?.error ||
+            data?.message ||
+            `Registrierung fehlgeschlagen (HTTP ${response.status}).`,
+        );
+        return;
+      }
+
+      if (!data?.message) {
+        setError("Der Server hat keine gültige Registrierungsantwort geliefert.");
+        return;
+      }
+
+      setMessage("Registrierung erfolgreich. Melde dich jetzt bitte an.");
       setPassword("");
+    } catch {
+      setError(
+        "Der Server ist nicht erreichbar. Prüfe Base-URL und Netzwerkverbindung.",
+      );
     }
   };
 
@@ -65,6 +88,8 @@ const RegistrationPage = () => {
               style={styles.input}
               placeholder="Base-URL"
               right={<TextInput.Icon icon="web" />}
+              autoCapitalize="none"
+              autoCorrect={false}
               onChangeText={(text) => setBaseURL(text)}
               value={baseURL}
               onSubmitEditing={registrate}
@@ -75,6 +100,8 @@ const RegistrationPage = () => {
               style={styles.input}
               placeholder="Benutzername"
               right={<TextInput.Icon icon="account" />}
+              autoCapitalize="none"
+              autoCorrect={false}
               onChangeText={(text) => setUsername(text)}
               value={username}
               onSubmitEditing={registrate}
@@ -91,6 +118,13 @@ const RegistrationPage = () => {
               onSubmitEditing={registrate}
               onPress={() => Vibration.vibrate(10)}
             />
+
+            {message ? (
+              <Text style={{ color: theme.colors.primary }}>{message}</Text>
+            ) : null}
+            {error ? (
+              <Text style={{ color: theme.colors.error }}>{error}</Text>
+            ) : null}
 
             <Button
               icon="account-plus"

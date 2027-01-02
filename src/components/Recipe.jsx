@@ -4,17 +4,70 @@ import {
   View,
   TouchableOpacity,
   Vibration,
+  Linking,
+  Alert,
 } from "react-native";
 import React, { useState } from "react";
-import { useTheme, IconButton } from "react-native-paper";
+import { useTheme, IconButton, Button } from "react-native-paper";
 import { useApp } from "../context/AppContext";
 import { apiFetch } from "../lib/api";
 
 const Recipe = (props) => {
   const theme = useTheme();
   const [expanded, setExpanded] = useState(false);
+  const [exportingBring, setExportingBring] = useState(false);
 
   const { getRecipes, baseURL } = useApp();
+
+  const handleAddToBring = async () => {
+    try {
+      setExportingBring(true);
+      Vibration.vibrate(10);
+
+      const response = await apiFetch(
+        baseURL,
+        `/api/recipes/${props.id}/bring-url`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error(`Serverfehler (${response.status})`);
+      }
+
+      const data = await response.json();
+      if (!data?.shareUrl) {
+        throw new Error("Der Server hat keine Rezept-URL zurückgegeben.");
+      }
+
+      const params = new URLSearchParams({
+        url: data.shareUrl,
+        source: "web",
+      });
+
+      if (props.servings > 0) {
+        params.set("baseQuantity", String(props.servings));
+        params.set("requestedQuantity", String(props.servings));
+      }
+
+      const bringUrl = `https://api.getbring.com/rest/bringrecipes/deeplink?${params.toString()}`;
+      console.log("BRING URL:", bringUrl);
+      await Linking.openURL(bringUrl);
+    } catch (error) {
+      Alert.alert(
+        "Fehler",
+        error instanceof Error
+          ? error.message
+          : "Zutaten konnten nicht an Bring! gesendet werden.",
+      );
+    } finally {
+      setExportingBring(false);
+    }
+  };
 
   const toggleFavorite = async () => {
     await apiFetch(baseURL, "/api/toggle_favorite", {
@@ -140,6 +193,21 @@ const Recipe = (props) => {
               {index + 1}. {step}
             </Text>
           ))}
+          <Button
+            mode="outlined"
+            icon="cart-plus"
+            loading={exportingBring}
+            disabled={exportingBring}
+            onPress={(event) => {
+              event.stopPropagation();
+              handleAddToBring();
+            }}
+            style={{ marginTop: 12 }}
+          >
+            {exportingBring
+              ? "Öffne Bring! ..."
+              : "Auf die Bring! Liste setzen"}
+          </Button>
         </View>
       )}
     </TouchableOpacity>

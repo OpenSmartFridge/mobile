@@ -2,6 +2,7 @@
   "expo": {
     "name": "SmartFridge",
     "slug": "SmartFridge",
+    "scheme": "sfm",
     "owner": "opensmartfridge",
     "version": "1.0.1",
     "orientation": "portrait",
@@ -25,10 +26,7 @@
         "projectId": "22dace5f-8591-45e8-80dc-e84241d6a305"
       }
     },
-    "plugins": [
-      "expo-status-bar",
-      "expo-secure-store"
-    ],
+    "plugins": ["expo-status-bar", "expo-secure-store"],
     "runtimeVersion": {
       "policy": "appVersion"
     },
